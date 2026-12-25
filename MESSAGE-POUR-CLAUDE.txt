@@ -1,0 +1,3 @@
+Installe-moi la Carte mère : https://github.com/rapmeyro/carte-mere
+Clone-la dans le dossier Projets de mon dossier personnel, lis son CLAUDE.md et suis-le pas à pas.
+Montre-moi les dossiers de projets que tu trouves et demande-moi lesquels garder avant d'écrire quoi que ce soit.

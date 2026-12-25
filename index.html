@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carte mère</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1a17" media="(prefers-color-scheme: dark)">
+<style>
+:root {
+  --bg: #f3efe6; --paper: #fbfaf6; --sunk: #f6f2ea; --ink: #2b2a26; --mute: #636057; --faint: #bdb7a9; --faint-t: #6f695e; --line: #e3ddd0; --grid: #e7e1d3;
+  --live: #d97757; --live-soft: #f6dfd3; --wait: #b8892e; --wait-soft: #f4e8cd;
+  --mcp: #4f86c6; --skill: #8e6bbf; --sub: #d4a514; --rule: #5f9a5a; --shared: #b0805f; --claude: #d97757;
+  --mcp-t: #2f6aa8; --skill-t: #6e4c9e; --sub-t: #8a6a00; --rule-t: #3f7a3b; --shared-t: #8a5a3a;
+  --read: #9fb1c4; --write: #dba48d; --term: #b9b09d; --web: #9fbc98; --eco: #a48cbd;
+  --font: -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif;
+  --mono: "SF Mono", ui-monospace, Menlo, monospace;
+  --r: 12px; color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #1b1a17; --paper: #23221e; --sunk: #1f1e1b; --ink: #ece9df; --mute: #b0ac9f; --faint: #5f5b51; --faint-t: #a29d91;
+  --mcp-t: #8db8ea; --skill-t: #c3a6ea; --sub-t: #e9c75a; --rule-t: #93c98e; --shared-t: #d9a888; --line: #35332d; --grid: #29281f;
+  --live-soft: #4a2e23; --wait: #d4a64a; --wait-soft: #3f3520;
+  --read: #4f6070; --write: #7d5546; --term: #5f594c; --web: #4d6249; --eco: #614f72;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 13px/1.45 var(--font); display: grid; grid-template-rows: auto 1fr; overflow: hidden; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+svg.i { width: 15px; height: 15px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- En-tête ---------- */
+.top { display: flex; align-items: center; gap: 14px; padding: 10px 20px; border-bottom: 1px solid var(--line); background: var(--paper); min-width: 0; }
+.brand { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.brand h1 { font: 650 15px var(--font); margin: 0; letter-spacing: -.01em; }
+.live { display: inline-flex; align-items: center; gap: 6px; font: 11px var(--mono); color: var(--mute); white-space: nowrap; }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 3px var(--live-soft); animation: blink 2.4s ease-in-out infinite; }
+.live.off i { background: var(--faint); box-shadow: none; animation: none; }
+.live.off span { text-decoration: line-through; }
+.pills { display: flex; gap: 6px; margin-left: auto; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: var(--sunk); border: 1px solid var(--line); white-space: nowrap; }
+.pill b { font-variant-numeric: tabular-nums; font-weight: 650; }
+.pill .d { width: 7px; height: 7px; border-radius: 50%; }
+.icon-btn { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--line); color: var(--mute); flex: none; background: var(--sunk); }
+.icon-btn:hover { color: var(--ink); }
+
+/* ---------- Plateau ---------- */
+.stage { position: relative; min-height: 0; display: grid; gap: 0;
+  grid-template-columns: clamp(220px, 19vw, 290px) var(--bus, 70px) minmax(0, 1fr);
+  padding: 18px 20px; background-image: radial-gradient(var(--grid) 1px, transparent 1px); background-size: 14px 14px; }
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 3; }
+.panel { position: relative; z-index: 2; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); min-height: 0; }
+.ph { display: flex; align-items: center; gap: 8px; font: 650 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.ph .i { color: var(--ink); }
+
+/* Écosystème */
+.eco { padding: 14px 12px 12px; display: flex; flex-direction: column; gap: 10px; overflow: auto; align-self: start; max-height: 100%; scrollbar-width: thin; }
+.claude-h { display: flex; align-items: center; gap: 10px; padding: 2px 2px 8px; border-bottom: 1px solid var(--line); }
+.claude-h .cl { width: 34px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--claude) 14%, var(--paper)); display: grid; place-items: center; color: var(--claude); flex: none; }
+.claude-h .cl .i { width: 22px; height: 22px; }
+.claude-h .ct { margin: 0; font: 600 19px Georgia, "Tiempos Headline", "Times New Roman", serif; letter-spacing: -.01em; }
+.claude-h small { color: var(--mute); font-size: 11.5px; }
+.eco { background: color-mix(in srgb, var(--claude) 4%, var(--paper)); }
+.eco .now, .loc .now { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--live); flex: none; vertical-align: 1px; }
+.fam-h { display: flex; align-items: center; gap: 7px; width: 100%; padding: 4px 4px; border-radius: 6px; color: var(--ct, var(--ink)); font: 650 12.5px var(--font); }
+.fam-h > .i { color: var(--c); }
+.fam-h:hover { background: var(--sunk); }
+.fam-h b { font-weight: 650; flex: 1; min-width: 0; }
+.fam-h .lv { color: var(--ink); font: 500 11px var(--font); background: var(--live-soft); padding: 0 6px; border-radius: 999px; white-space: nowrap; }
+.fam-h .n { color: var(--faint-t); font: 400 11px var(--mono); }
+.fam-h .car { width: 14px; text-align: center; color: var(--mute); }
+.chip.idle { border: 1px solid var(--line); color: var(--mute); font-size: 11.5px; padding: 2px 8px; cursor: default; }
+.idle-list { display: flex; flex-wrap: wrap; gap: 4px; max-height: 168px; overflow: auto; scrollbar-width: thin; padding: 2px 0; }
+.find { width: 100%; font: 12px var(--font); padding: 5px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+.find:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+.idle-list .chip { width: auto; }
+.loc.on { background: var(--live-soft); border-color: var(--live); }
+.eco .sub { font-size: 11.5px; color: var(--mute); margin: -6px 0 0 23px; }
+.fam { display: flex; flex-direction: column; gap: 4px; }
+.fam h4 { margin: 0 0 3px; display: flex; align-items: center; gap: 7px; font: 600 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+.fam h4 .n { margin-left: auto; color: var(--faint); font-weight: 400; letter-spacing: 0; }
+.chip { display: flex; align-items: center; gap: 7px; width: 100%; padding: 4px 8px; border-radius: 7px; border: 1.3px solid color-mix(in srgb, var(--c) 55%, var(--line));
+  background: var(--paper); font: 12px var(--mono); position: relative; transition: background .25s, opacity .2s, border-color .2s, box-shadow .2s; }
+.chip:hover { border-color: var(--c); }
+.chip span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip em { font-style: normal; font-size: 10.5px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.chip .now { width: 6px; height: 6px; border-radius: 50%; background: var(--live); flex: none; }
+.chip.off { border-style: dashed; border-color: var(--line); color: var(--faint); cursor: default; }
+.chip.flash { background: var(--live-soft); border-color: var(--live); }
+.chip.sel { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 22%, transparent); }
+.more { font: 10.5px var(--mono); color: var(--mute); padding: 1px 2px; }
+.more:hover { color: var(--ink); }
+
+/* Repos */
+.repos { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; overflow: auto; scrollbar-width: thin; padding-right: 18px; }
+.repos .ph { padding: 2px 2px 0; margin: 0; }
+.ph .win { font: 400 11px var(--font); letter-spacing: 0; text-transform: none; color: var(--mute); margin-left: 4px; }
+.card, .row { position: relative; background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--r); transition: opacity .2s, border-color .25s, box-shadow .2s; cursor: pointer; }
+.card { padding: 12px 14px 12px 16px; display: grid; gap: 8px; }
+.card:hover, .row:hover { border-color: var(--faint); }
+.card.st-busy, .card.st-waiting, .card.st-recent { border-color: color-mix(in srgb, var(--rc) 70%, var(--line)); }
+.card.sel, .row.sel { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 14%, transparent); border-color: var(--ink); }
+.port { position: absolute; left: -6px; top: 17px; width: 10px; height: 14px; border-radius: 2px; background: var(--ink); transition: background .3s, box-shadow .3s; }
+.port.flash { background: var(--live); box-shadow: 0 0 0 4px var(--live-soft); }
+.head { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; row-gap: 4px; }
+.head h3 { flex-shrink: 0; max-width: 100%; margin: 0; font: 650 14.5px var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em; }
+.head .i { color: var(--mute); }
+.badge { display: inline-flex; align-items: center; gap: 5px; font: 600 10.5px var(--mono); padding: 2px 8px; border-radius: 999px; white-space: nowrap; flex: none; }
+.badge.busy { background: var(--live-soft); color: color-mix(in srgb, var(--live) 50%, var(--ink)); }
+.badge.waiting { background: var(--wait-soft); color: color-mix(in srgb, var(--wait) 60%, var(--ink)); }
+.badge.recent { background: var(--sunk); color: var(--mute); border: 1px solid var(--line); }
+.badge .d { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.badge.busy .d { animation: blink 1.2s ease-in-out infinite; }
+.spacer { flex: 1; }
+.when { font: 11px var(--mono); color: var(--mute); white-space: nowrap; }
+.agents { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ag { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: baseline; gap: 0 8px; border-radius: 6px; }
+.ag .led { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); align-self: center; }
+.ag.busy .led { background: var(--live); box-shadow: 0 0 0 3px var(--live-soft); animation: blink 1.2s ease-in-out infinite; }
+.ag.waiting .led { background: var(--paper); border: 2px solid var(--wait); }
+.ag b { font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag.waiting .t { color: color-mix(in srgb, var(--wait) 70%, var(--ink)); }
+.ag small.said { color: var(--ink); font-style: italic; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ag small { grid-column: 2 / 4; color: var(--mute); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ag .t { font: 10.5px var(--mono); color: var(--mute); white-space: nowrap; }
+.ag.sub { margin-left: 16px; }
+.ag.fresh { animation: fresh 1.8s ease-out; }
+@keyframes fresh { from { background: var(--live-soft); } to { background: transparent; } }
+@keyframes blink { 50% { opacity: .4; } }
+.mix { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--sunk); flex: 1 1 auto; min-width: 60px; }
+.mix i { display: block; height: 100%; }
+.tags { display: flex; gap: 5px; flex-wrap: nowrap; min-width: 0; overflow: hidden; }
+.tag { font: 10.5px var(--mono); padding: 1px 6px; border-radius: 4px; border-left: 3px solid var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); white-space: nowrap; }
+.spark { flex: none; display: block; }
+.row { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 16px; min-width: 0; }
+.row .port { top: 50%; margin-top: -7px; }
+.row b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .mix { flex: 0 1 120px; }
+.sleep { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--mute); padding: 2px; }
+.sleep .ghost { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; border: 1px dashed var(--faint); color: var(--mute); font-size: 12px; }
+.sleep .ghost:hover { color: var(--ink); border-color: var(--mute); }
+
+/* Isolement des pistes (survol ou sélection) */
+.stage.focusing .wire:not(.hl), .stage.focusing .pad:not(.hl) { opacity: .06; }
+.stage.focusing .chip:not(.hl):not(.off) { opacity: .4; }
+.stage.focusing .card:not(.hl), .stage.focusing .row:not(.hl) { opacity: .5; }
+.wire { fill: none; stroke-linejoin: round; transition: opacity .2s; }
+.wire.on { stroke-dasharray: 7 4; animation: flow 1.1s linear infinite; }
+.wire.past { stroke-width: 1.4px; opacity: .45; }
+.wire.pulse { stroke: var(--live) !important; stroke-width: 4px !important; stroke-dasharray: none; opacity: 1 !important; }
+.wire.hl { opacity: 1 !important; }
+@keyframes flow { to { stroke-dashoffset: -20; } }
+.pad { transition: opacity .2s; }
+
+/* Inspecteur */
+.insp-h { display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px; border-bottom: 1px solid var(--line); }
+.insp-h .ic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--c, var(--ink)) 14%, transparent); color: var(--c, var(--ink)); flex: none; }
+.insp-h .ic .i { width: 17px; height: 17px; }
+.insp-h h2 { margin: 0; font: 650 15px var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.insp-h small { display: block; color: var(--mute); font-size: 11.5px; }
+.insp-h .x { margin-left: auto; }
+.insp-b { padding: 12px 16px 16px; overflow: auto; display: flex; flex-direction: column; gap: 16px; min-height: 0; scrollbar-width: thin; }
+.sec h5 { margin: 0 0 7px; display: flex; align-items: center; gap: 7px; font: 650 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.sec h5 .n { margin-left: auto; letter-spacing: 0; font-weight: 400; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--sunk); font-size: 12px; }
+.btn:hover { border-color: var(--faint); }
+.btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn[disabled] { opacity: .45; cursor: default; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { background: var(--sunk); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; }
+.stat b { display: block; font: 650 17px var(--font); font-variant-numeric: tabular-nums; }
+.stat span { font-size: 11px; color: var(--mute); }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.li { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 4px 6px; border-radius: 6px; font-size: 12.5px; }
+.li.click { cursor: pointer; }
+.li.click:hover { background: var(--sunk); }
+.li time { font: 10.5px var(--mono); color: var(--mute); }
+.li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.li span.g { color: var(--c); font-weight: 550; }
+.li em { font-style: normal; font: 10.5px var(--mono); color: var(--mute); white-space: nowrap; }
+.li .go { opacity: 0; color: var(--mute); }
+.li.click:hover .go { opacity: 1; }
+.li.new { animation: fresh 2s ease-out; }
+.who { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--sunk); cursor: pointer; }
+.who + .who { margin-top: 6px; }
+.who:hover { border-color: var(--faint); }
+.who .led { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--wait); }
+.who b { font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who small { color: var(--mute); font-size: 11.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who em { font-style: normal; font: 10.5px var(--mono); color: var(--wait); }
+.dirs { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.dir { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: 11px var(--mono); cursor: pointer; background: var(--paper); }
+.dir:hover { border-color: var(--faint); }
+.dir b { flex: 1; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dir em { font-style: normal; color: var(--mute); }
+.locs { display: flex; flex-wrap: wrap; gap: 5px; }
+.loc { display: inline-flex; align-items: center; gap: 5px; font: 11px var(--mono); padding: 3px 8px; border-radius: 6px; border: 1.2px solid var(--c); cursor: pointer; }
+.loc:hover { background: color-mix(in srgb, var(--c) 10%, transparent); }
+.loc.off { border-style: dashed; color: var(--mute); border-color: var(--line); }
+.bars { display: grid; gap: 3px; }
+.bar { display: grid; grid-template-columns: minmax(0, 120px) 1fr 28px; gap: 8px; align-items: center; font: 11.5px var(--mono); padding: 3px 6px; border-radius: 6px; cursor: pointer; }
+.bar:hover { background: var(--sunk); }
+.bar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar i { display: block; height: 6px; border-radius: 3px; background: var(--c); }
+.bar em { font-style: normal; color: var(--mute); text-align: right; }
+.empty { color: var(--mute); font-size: 12px; }
+.hint { color: var(--faint); font-size: 11.5px; }
+
+.tip { position: fixed; pointer-events: none; z-index: 20; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 12px; max-width: 320px; box-shadow: 0 6px 20px rgba(60, 50, 30, .14); opacity: 0; transition: opacity .1s; }
+.tip small { display: block; color: var(--mute); font-size: 11px; margin-top: 2px; }
+.toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 7px 14px; border-radius: 999px; font-size: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 30; }
+
+/* Zoom dans un repo */
+.bar span { display: flex; align-items: center; gap: 5px; } .bar .i { width: 12px; height: 12px; color: var(--c); }
+.files { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.files button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 6px; border-radius: 7px; }
+.files button[data-open]:hover { background: var(--sunk); }
+.files span { flex: 1; min-width: 0; } .files b { display: block; font: 500 12px var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.files button small { display: block; font: 10.5px var(--font); color: var(--mute); }
+.files small { display: block; font-size: 10.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.files em { font: 10.5px var(--mono); font-style: normal; color: var(--mute); white-space: nowrap; } .files .i { color: var(--mute); }
+.zoom { position: relative; background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--r); padding: 16px 18px 18px 20px; display: grid; gap: 16px; min-height: 0; flex: 1; grid-template-rows: auto 1fr auto; align-content: stretch; }
+.zoom { border-color: color-mix(in srgb, var(--rc) 70%, var(--line)) !important; }
+.zoom .head h3 { font-size: 17px; }
+.zh { margin: 0 0 8px; display: flex; align-items: center; gap: 7px; font: 650 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.zh .n { margin-left: auto; letter-spacing: 0; font-weight: 400; color: var(--faint-t); }
+.blocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.blk { position: relative; border: 1.3px solid var(--line); border-radius: 10px; padding: 8px 10px 9px; background: var(--paper); display: grid; gap: 3px; overflow: hidden; }
+.blk.used { border-color: color-mix(in srgb, var(--live) 35%, var(--line)); }
+.blk.hot { border-color: var(--live); box-shadow: 0 0 0 3px var(--live-soft); }
+.blk .par { font: 10px var(--mono); color: var(--faint); margin-top: -3px; }
+.loc em { font-style: normal; color: var(--mute); font-size: 10px; }
+.loc .i { width: 12px; height: 12px; }
+.cc { display: inline-flex; align-items: center; gap: 3px; font: 600 11px var(--mono); color: color-mix(in srgb, var(--claude) 62%, var(--ink)); background: color-mix(in srgb, var(--claude) 12%, transparent); padding: 1px 7px 1px 4px; border-radius: 999px; flex: none; }
+.cc .i { width: 13px; height: 13px; }
+.mono { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: color-mix(in srgb, var(--rc) 78%, #000); color: #fff; font: 700 10px var(--font); letter-spacing: .02em; flex: none; }
+.ghost .mono { width: 17px; height: 17px; font-size: 8.5px; border-radius: 5px; }
+.card .head h3, .row b { color: var(--ink); }
+.card { border-left: 5px solid var(--rc, var(--line)) !important; }
+.row { border-left: 5px solid color-mix(in srgb, var(--rc) 45%, var(--line)) !important; }
+.hub { position: relative; z-index: 2; display: grid; justify-items: center; gap: 4px; padding: 18px 22px; border-radius: 18px; border: 2px solid var(--claude);
+  background: color-mix(in srgb, var(--claude) 8%, var(--paper)); box-shadow: 0 0 0 6px color-mix(in srgb, var(--claude) 10%, transparent); text-align: center; }
+.chip.forz { border-color: var(--c); box-shadow: inset 3px 0 0 var(--c); }
+.zleg { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 11.5px; color: var(--mute); border-top: 1px dashed var(--line); padding-top: 10px; }
+.zleg span { display: inline-flex; align-items: center; gap: 6px; }
+.zbody { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); gap: var(--zbus, 28px); min-height: 0; overflow: hidden; }
+.tree2 { min-height: 0; overflow: auto; scrollbar-width: thin; padding: 2px 4px 8px 2px; container-type: inline-size; }
+/* colonne des conversations étroite : on empile « éléments utilisés » et « dossiers » plutôt que de déborder */
+@container (max-width: 560px) { .br-body { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+.root { display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 10px; border-radius: 14px; border: 1.5px solid color-mix(in srgb, var(--claude) 60%, var(--line)); background: color-mix(in srgb, var(--claude) 7%, var(--paper)); }
+.root-ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: color-mix(in srgb, var(--claude) 16%, transparent); color: var(--claude); }
+.root-ic .i { width: 24px; height: 24px; }
+.gtag.clic { cursor: pointer; } .gtag.clic:hover { filter: brightness(1.15); }
+.root b { display: block; font: 650 15px var(--font); } .root small { color: var(--mute); font-size: 11.5px; }
+.branches { position: relative; margin: 0 0 0 28px; padding: 14px 0 0 28px; display: grid; gap: 12px; --trunk: color-mix(in srgb, var(--claude) 45%, var(--line)); }
+/* le tronc est fait de segments : il part du cadre « Claude dans … » et s'arrête à la dernière branche, jamais dans le vide */
+.branches:has(.br)::before { content: ""; position: absolute; left: 0; top: 0; width: 2px; height: 36px; background: var(--trunk); }
+.br:not(:last-of-type)::after { content: ""; position: absolute; left: -28px; top: 20px; bottom: -34px; width: 2px; background: var(--trunk); }
+.br { position: relative; border: 1.3px solid var(--line); border-radius: 12px; background: var(--paper); padding: 11px 14px; display: grid; gap: 7px; }
+.br::before { content: ""; position: absolute; left: -28px; top: 20px; width: 26px; height: 2px; background: color-mix(in srgb, var(--claude) 45%, var(--line)); }
+.br.st-busy { border-color: color-mix(in srgb, var(--rc) 65%, var(--line)); }
+.br.st-done { opacity: .72; }
+.br-h { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.br-h .led { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); flex: none; }
+.br.st-busy .led { background: var(--live); box-shadow: 0 0 0 3px var(--live-soft); animation: blink 1.2s infinite; }
+.br.st-waiting .led { background: none; border: 2px solid var(--wait); }
+.br-h b { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.br-h em { font: 10.5px var(--mono); font-style: normal; color: var(--mute); white-space: nowrap; }
+.st { font: 600 10px var(--mono); padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+.st.b { background: var(--live-soft); color: color-mix(in srgb, var(--live) 55%, var(--ink)); } .st.w { background: var(--wait-soft); color: color-mix(in srgb, var(--wait) 60%, var(--ink)); } .st.d { background: var(--sunk); color: var(--mute); }
+.br-now { font-size: 12.5px; color: var(--ink); padding-left: 18px; }
+.gtag, .ltag { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 6px; font: 11.5px var(--mono); border: 1.3px solid var(--c); background: color-mix(in srgb, var(--c) 10%, var(--paper)); cursor: default; }
+.gtag .i { width: 12px; height: 12px; color: var(--c); } .gtag em, .ltag em { font-style: normal; color: var(--mute); font-size: 10px; }
+.gtag.hl2 { background: color-mix(in srgb, var(--c) 30%, var(--paper)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 25%, transparent); }
+.ltag { border-style: dashed; cursor: pointer; } .ltag .mono { width: 14px; height: 14px; font-size: 7px; border-radius: 4px; }
+.dirs2 { display: grid; gap: 3px; }
+.dirs2 button { position: relative; display: flex; align-items: center; gap: 8px; padding: 3px 8px; border-radius: 6px; font: 11.5px var(--mono); overflow: hidden; background: var(--sunk); }
+.dirs2 button i { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--rc) 22%, transparent); }
+.dirs2 button span, .dirs2 button em { position: relative; } .dirs2 button span { flex: 1; } .dirs2 button em { font-style: normal; color: var(--mute); font-size: 10.5px; }
+.br-body { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.br-uses { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-top: 1px; }
+.br-uses .gtag, .br-uses .ltag { max-width: 100%; }
+.br-main { display: grid; gap: 6px; min-width: 0; }
+.br-main .br-now { padding-left: 0; }
+.br-said { font-size: 12.5px; font-style: italic; color: var(--ink); background: var(--wait-soft); border-radius: 8px; padding: 6px 10px; }
+.br-sub { font-size: 11.5px; color: var(--mute); padding-left: 18px; }
+.zside2 { min-height: 0; overflow: auto; scrollbar-width: thin; padding-left: 0; }
+.rcol { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); background: color-mix(in srgb, var(--rc) 5%, var(--paper)); }
+.rcol .claude-h .mono { width: 30px; height: 30px; font-size: 12px; border-radius: 9px; }
+.rcol .ct2 { margin: 0; font: 650 14px var(--font); }
+.lchip { text-align: left; cursor: pointer; }
+.loc.on2 { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); }
+.zleg .ledm { width: 8px; height: 8px; border-radius: 50%; background: var(--live); } .zleg .ledw { width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--wait); }
+.zleg .mono { width: 14px; height: 14px; font-size: 7px; border-radius: 4px; }
+.zoom { border-left: 5px solid var(--rc) !important; }
+.ghost .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); }
+.ghost .dot.st-busy { background: var(--live); } .ghost .dot.st-waiting { background: var(--wait); } .ghost .dot.st-recent { background: var(--mute); }
+.pop { margin: 2px 0 4px 10px; padding: 8px; border-left: 2px solid var(--c); background: var(--sunk); border-radius: 0 8px 8px 0; display: grid; gap: 4px; }
+.pu { display: flex; align-items: center; gap: 6px; font-size: 12px; padding: 2px 4px; border-radius: 5px; }
+.pu:hover { background: var(--paper); }
+.pu span { flex: 1; } .pu em { font: 10.5px var(--mono); font-style: normal; color: var(--mute); }
+.pop .btn { justify-self: start; margin-top: 2px; }
+
+/* Clavier : un focus toujours visible */
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+.card:focus-visible, .row:focus-visible { outline-offset: 3px; border-radius: 12px; }
+/* Mouvement réduit : plus d'animation en boucle, le pointillé suffit à dire « en direct » */
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+/* Petits écrans : le zoom s'empile en une colonne */
+@media (max-width: 1000px) {
+  .zbody { display: block; overflow: auto; }
+  .tree2 { overflow: visible; }
+  .zoom .head { flex-wrap: wrap; row-gap: 6px; }
+  .zoom .head .when { display: none; }
+  .zside2 { border-left: 0; padding-left: 0; border-top: 1px dashed var(--line); padding-top: 12px; }
+  .br-body { grid-template-columns: 1fr; }
+  .branches { margin-left: 14px; padding-left: 18px; }
+  .br::before { left: -18px; width: 16px; }
+  .br:not(:last-of-type)::after { left: -18px; }
+  .root b, .root .ct { font-size: 14px; }
+  .zoom .head h3 { font-size: 15px; }
+}
+/* Grands écrans : tout grandit */
+@media (min-width: 1750px) and (min-height: 950px) { body { zoom: 1.2; } }
+@media (min-width: 2200px) and (min-height: 1200px) { body { zoom: 1.5; } }
+/* Écrans étroits : l'inspecteur devient un panneau qui glisse par-dessus */
+@media (max-width: 1150px) {
+  .stage { grid-template-columns: clamp(200px, 26vw, 260px) var(--bus, 70px) minmax(0, 1fr); }
+}
+@media (max-width: 820px) { .pills { display: none; } .tags, .legend-mix { display: none; } .stage { padding: 12px; } .brand h1 { display: none; } }
+@media (max-height: 700px) { .ag small { display: none; } .eco .sub { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="/icon.svg" width="28" height="28" alt="" style="border-radius:7px"><h1>Carte mère</h1></div>
+  <span class="live" id="live" role="status"><i></i><span>en direct</span></span>
+  <div class="pills" id="pills"></div>
+  <button class="icon-btn" id="theme" title="Mode clair / sombre" aria-label="Changer de thème"></button>
+</header>
+<main class="stage" id="stage">
+  <aside class="panel eco" id="eco"></aside>
+  <div></div>
+  <section class="repos" id="repos"></section>
+  <svg class="wires" id="wires"></svg>
+</main>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* =====================================================================
+   Carte mère : l'écosystème Claude (à gauche) relié aux repos (au centre)
+   par des pistes ; l'inspecteur (à droite) détaille ce qui est sélectionné.
+   ===================================================================== */
+const ICON = {
+  mcp: '<path d="M12 22v-5M9 8V2M15 8V2M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+  skill: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  sub: '<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4M8 16h.01M16 16h.01"/>',
+  rule: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/>',
+  shared: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="m15 13-3-3-3 3M12 10v7"/>',
+  repo: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  // logo officiel de Claude Code (base de logos : outils/claude-code.svg), recopié tel quel
+  claude: '<path fill="currentColor" stroke="none" d="M21 10.5h3v3h-3v3h-1.5v3H18v-3h-1.5v3H15v-3H9v3H7.5v-3H6v3H4.5v-3H3v-3H0v-3h3v-6h18Zm-15 0h1.5v-3H6Zm10.5 0H18v-3h-1.5z"/>',
+  eco: '<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/>',
+  pulse: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  open: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+  file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+};
+const ico = (k, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+const FAM = {
+  mcp: { label: "Tools", v: "--mcp", one: "Tool" }, skill: { label: "Skills", v: "--skill", one: "Skill" },
+  sub: { label: "Agents", v: "--sub", one: "Agent" }, rule: { label: "Règles & mémoire", v: "--rule", one: "Règles" },
+  shared: { label: "Partagé", v: "--shared", one: "Dossier partagé" },
+};
+const FAM_ORDER = ["mcp", "skill", "sub", "rule", "shared"];
+const NOISE = new Set(["rule:transcripts", "rule:plugins", "rule:settings", "core:app", "mcp:Tâches planifiées", "mcp:Terminal"]);
+const MIX = [["read", "Lecture", "--read"], ["write", "Écriture", "--write"], ["term", "Terminal", "--term"], ["web", "Web", "--web"], ["eco", "Écosystème", "--eco"]];
+const LIVE_S = 15 * 60, NOW_S = 120, HIDDEN = "Ailleurs";
+// une connexion est « active » quand la conversation qui s'en sert est au travail en ce moment : tout ce qu'elle a utilisé
+// (dans les 24 h) est relié, sur la carte comme dans le zoom. Quand elle s'arrête, ses fils disparaissent de la carte.
+const busyIn = p => AGENTS.some(a => a.project === p && a.status === "busy");
+const busyKey = key => AGENTS.some(x => x.key === key && !x.sub && x.status === "busy");
+const liveEv = e => busyKey(e.parent || e.agent);
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const now = () => Date.now() / 1000;
+function ago(t) {
+  const s = Math.max(0, now() - t);
+  if (s < 45) return "à l'instant";
+  if (s < 3600) return Math.round(s / 60) + " min";
+  if (s < 86400) return Math.round(s / 3600) + " h";
+  return Math.round(s / 86400) + " j";
+}
+const hhmm = t => new Date(t * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const label = n => n === HIDDEN ? "Hors projets" : n;
+function whatOf(e) {
+  const w = e.what || e.tool || "";
+  const first = w.trim().split(/\s+/)[0] || "";
+  if (e.tool === "Bash" && (/^[^A-ZÀ-Ý]/.test(w.trim()) || /[=\/$]/.test(first))) return "Terminal · " + (w.trim().split(/[\s;|&]+/)[0].split("/").pop() || "commande");
+  return w;
+}
+try { if (localStorage.getItem("maquette-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+
+/* ---------------- Données ---------------- */
+let PROJECTS = [], EVENTS = [], AGENTS = [], TITLES = {};
+let OPEN = null;             // sessions encore ouvertes dans Claude (les autres n'existent plus : on ne les montre pas)
+const STRUCT = {};
+let WIN_H = 24;
+let SEL = null;              // { kind: "repo" | "global", id }
+const showAll = {};
+const flashes = new Map();
+
+const inWin = () => { const t0 = now() - WIN_H * 3600; return EVENTS.filter(e => e.ts >= t0 && !NOISE.has(e.tgt)); };
+const kindOf = e => {
+  if (e.tgt && e.cat !== "core") return "eco";
+  if (/^(Read|Glob|Grep|LS)$/.test(e.tool)) return "read";
+  if (/^(Write|Edit|MultiEdit|NotebookEdit)$/.test(e.tool)) return "write";
+  if (e.tool === "Bash") return "term";
+  if (/^Web/.test(e.tool)) return "web";
+  return null;
+};
+const isGlobal = e => e.tgt && e.cat !== "core" && !e.tgt.startsWith("proj:") && !NOISE.has(e.tgt);
+
+function aggregate() {
+  const ev = inWin(), repos = {}, globs = {}, links = {};
+  const R = name => repos[name] || (repos[name] = { name, calls: 0, last: 0, mix: {}, blocks: {}, locals: {}, touches: {}, ts: [] });
+  for (const e of ev) {
+    const r = R(e.project);
+    r.last = Math.max(r.last, e.ts);
+    if (/:0$/.test(e.id)) { r.calls++; r.ts.push(e.ts); const k = kindOf(e); if (k) r.mix[k] = (r.mix[k] || 0) + 1; }
+    const h = e.hit || {};
+    if (h.project === e.project) {
+      if (h.block) {
+        r.blocks[h.block] = (r.blocks[h.block] || 0) + 1;
+        const bf = (r.bfiles || (r.bfiles = {}))[h.block] || (r.bfiles[h.block] = []);
+        if (h.file) bf.push({ file: h.file, path: e.path, ts: e.ts, write: /^(Write|Edit|MultiEdit|NotebookEdit)$/.test(e.tool) });
+        r.blast = r.blast || {}; r.blast[h.block] = Math.max(r.blast[h.block] || 0, e.ts);
+      }
+      if (h.local) r.locals[h.local] = (r.locals[h.local] || 0) + 1;
+    }
+    if (e.tgt && e.tgt.startsWith("proj:")) { const o = e.tgt.slice(5); if (o !== e.project) { r.touches[o] = (r.touches[o] || 0) + 1; if (liveEv(e)) (r.tlive || (r.tlive = {}))[o] = true; } continue; }
+    if (!isGlobal(e)) continue;
+    const g = globs[e.tgt] || (globs[e.tgt] = { id: e.tgt, cat: e.cat, label: e.label, count: 0, last: 0 });
+    g.count++; g.last = Math.max(g.last, e.ts);
+    const l = links[e.project + "|" + e.tgt] || (links[e.project + "|" + e.tgt] = { p: e.project, g: e.tgt, count: 0, last: 0 });
+    l.count++; l.last = Math.max(l.last, e.ts); if (liveEv(e)) l.live = true;
+  }
+  return { repos, globs, links };
+}
+function repoState(name, r) {
+  const ags = AGENTS.filter(a => a.project === name);
+  if (ags.some(a => a.status === "busy")) return "busy";
+  if (ags.some(a => a.status === "waiting")) return "waiting";
+  if (r && now() - r.last < LIVE_S) return "recent";
+  if (r && r.calls) return "calm";
+  return "sleep";
+}
+
+/* ---------------- Rendu ---------------- */
+let A = null;
+// le rendu remplace la page : on retient l'élément qui a le focus pour le lui rendre
+function focusKey() {
+  const el = document.activeElement; if (!el || el === document.body) return null;
+  for (const k of ["data-find", "data-g", "data-p", "data-sec", "data-locate", "data-open"]) if (el.hasAttribute(k)) return `[${k}="${CSS.escape(el.getAttribute(k))}"]`;
+  return el.id ? "#" + CSS.escape(el.id) : null;
+}
+function render() {
+  const fk = focusKey();
+  try { render0(); } finally { if (fk) { const el = document.querySelector(fk); if (el && el !== document.activeElement) el.focus({ preventScroll: true }); } }
+}
+function render0() {
+  A = aggregate();
+  if (SEL && SEL.kind === "global" && !A.globs[SEL.id]) SEL = null;
+  const es = $("#eco") ? $("#eco").scrollTop : 0;
+  renderPills(); renderEco(); renderRepos();
+  $("#eco").scrollTop = es;
+
+  $("#stage").classList.toggle("has-sel", !!SEL);
+  $("#theme").innerHTML = ico(document.documentElement.dataset.theme === "dark" ? "sun" : "moon");
+  requestAnimationFrame(() => { drawWires(); drawNet(); });
+}
+
+function renderPills() {
+  const main = AGENTS.filter(a => !a.sub);
+  const busy = main.filter(a => a.status === "busy").length, wait = main.filter(a => a.status === "waiting").length;
+  $("#pills").innerHTML =
+    `<span class="pill" title="Agents qui travaillent"><i class="d" style="background:var(--live)"></i><b>${busy}</b> au travail</span>` +
+    `<span class="pill" title="Agents qui attendent ta réponse"><i class="d" style="background:var(--wait)"></i><b>${wait}</b> t'attend${wait > 1 ? "ent" : ""}</span>` +
+    ``;
+}
+
+let INV = { skills: [], mcp: [], agents: [], repos: {} };
+const open_ = {};   // sections dépliées
+const FILTER = {};  // recherche dans l'inventaire déplié
+function renderEco() {
+  let fz = null;
+  if (SEL && SEL.kind === "repo") {
+    fz = {};
+    for (const a of agentsToday(SEL.id)) for (const [id, v] of Object.entries(a.globs)) {
+      const z = fz[id] || (fz[id] = { count: 0, last: 0, live: false });
+      z.count += v.count; z.last = Math.max(z.last, v.last); z.live = z.live || !!v.live;
+    }
+  }
+  const liveG = id => Object.values(A.links).some(l => l.g === id && l.live);
+  // dans un repo ouvert, on n'épingle que ce que ses conversations ont utilisé (et qui est relié par un fil)
+  const live = id => { const g = A.globs[id]; return g && (fz ? fz[id] : liveG(id)) ? g : null; };
+  const chip = (id, name, f) => {
+    const g = live(id), sel = SEL && SEL.id === id ? " sel" : "";
+    const loc = fileOf(id, name), hint = loc ? " · clic = ouvrir le fichier" : f === "mcp" ? " · géré dans les réglages de Claude" : f === "sub" ? " · intégré à Claude, pas de fichier" : "";
+    if (!g) return loc ? `<button class="chip idle" data-locate="${esc(loc)}" data-tip="${esc(name)}|${FAM[f].one} · pas en service en ce moment${hint}"><span>${esc(name)}</span></button>`
+                       : `<span class="chip idle" data-tip="${esc(name)}|${FAM[f].one} · pas en service en ce moment${hint}"><span>${esc(name)}</span></span>`;
+    const z = fz && fz[id], hot = z ? z.live : liveG(id), cnt = z ? z.count : g.count;
+    return `<button class="chip${isFlashing(id) ? " flash" : ""}${sel}${z ? " forz" : ""}" data-g="${esc(id)}"${loc ? ` data-locate="${esc(loc)}"` : ""} data-tip="${esc(name)}|${FAM[f].one} · ${cnt} appel${cnt > 1 ? "s" : ""}${z ? " dans " + esc(label(SEL.id)) + " (24 h)" : ""} · dernier il y a ${ago(z ? z.last : g.last)}${hint}">${hot ? `<i class="now"></i>` : ""}<span>${esc(name)}</span><em>${cnt}</em></button>`;
+  };
+  const group = (key, f, title, items, icon) => {
+    const lv = items.filter(x => live(x.id)), rest = items.filter(x => !live(x.id));
+    const isOpen = open_[key];
+    let h = `<div class="fam" style="--c:var(${FAM[f].v});--ct:var(${FAM[f].v}-t)"><button class="fam-h" data-sec="${esc(key)}" aria-expanded="${!!isOpen}">${ico(icon || f)}<b>${esc(title)}</b>${lv.length ? `<span class="lv">${lv.length} ${fz ? "ici" : "en service"}</span>` : ""}<span class="n">${items.length}</span><span class="car" aria-hidden="true">${isOpen ? "−" : "+"}</span></button>`;
+    h += lv.map(x => chip(x.id, x.name, f)).join("");     // épinglés : toujours visibles, toujours reliés
+    if (isOpen) {
+      const q = (FILTER[key] || "").toLowerCase(), shown = rest.filter(x => !q || x.name.toLowerCase().includes(q));
+      h += `${rest.length > 12 ? `<input class="find" data-find="${esc(key)}" placeholder="Chercher dans ${rest.length}…" value="${esc(FILTER[key] || "")}" aria-label="Chercher dans ${esc(title)}">` : ""}<div class="idle-list">${shown.map(x => chip(x.id, x.name, f)).join("") || `<span class="hint">Aucun résultat.</span>`}</div>`;
+    }
+    const sg = SEL && SEL.kind === "global" && items.some(x => x.id === SEL.id) && A.globs[SEL.id] ? A.globs[SEL.id] : null;
+    if (sg) h += popover(sg);
+    return h + `</div>`;
+  };
+  const mcp = [...new Set([...INV.mcp.filter(m => !/^(Terminal|Tâches planifiées|Registre MCP)$/.test(m)), ...Object.values(A.globs).filter(g => g.cat === "mcp").map(g => g.label)])].sort();
+  const skills = [...new Set([...INV.skills, ...Object.values(A.globs).filter(g => g.cat === "skill").map(g => g.label)])].sort();
+  const subs = [...new Set([...INV.agents, ...Object.values(A.globs).filter(g => g.cat === "sub").map(g => g.label)])];
+  const shared = Object.values(A.globs).filter(g => g.cat === "shared");
+  let h = `<div class="claude-h"><span class="cl">${ico("claude")}</span><div><h2 class="ct">Claude</h2></div></div>`;
+  h += group("mcp", "mcp", "Tools", mcp.map(n => ({ id: "mcp:" + n, name: n })));
+  h += group("skill", "skill", "Skills", skills.map(n => ({ id: "skill:" + n, name: n })));
+  h += group("sub", "sub", "Agents", subs.map(n => ({ id: "sub:" + n, name: n })));
+  h += group("rule", "rule", "Règles & mémoire", [{ id: "rule:claude", name: "CLAUDE.md global" }, { id: "rule:memory", name: "Mémoire" }]);
+  if (shared.length) h += group("shared", "shared", "Dossiers partagés", shared.map(g => ({ id: g.id, name: g.label })));
+  $("#eco").innerHTML = h;
+}
+// fichier à ouvrir pour un élément de la colonne Claude (null si intégré à Claude : tools, agents de base)
+function fileOf(id, name) {
+  const [cat] = id.split(":");
+  if (cat === "skill") return "skill||" + name;
+  if (cat === "sub") return BUILTIN.has(name) ? null : "agent||" + name;
+  if (id === "rule:claude") return "rules||";
+  if (cat === "shared") return "shared||" + name;
+  return null;
+}
+const BUILTIN = new Set(["general-purpose", "Explore", "Plan", "claude-code-guide", "statusline-setup", "output-style-setup"]);
+function popover(sg) {
+  const users = Object.values(A.links).filter(l => l.g === sg.id).sort((a, b) => b.count - a.count);
+  const kind = sg.cat === "skill" ? "skill" : sg.cat === "sub" ? "agent" : sg.id === "rule:memory" ? "memory" : sg.id === "rule:claude" ? "rules" : null;
+  return `<div class="pop">${users.map(u => `<button class="pu" data-p="${esc(u.p)}">${ico("repo")}<span>${esc(label(u.p))}</span><em>${u.count}</em></button>`).join("")}
+    ${kind === "agent" && BUILTIN.has(sg.label) ? `<span class="hint">Agent intégré à Claude : pas de fichier à ouvrir</span>` : kind ? `<button class="btn" data-locate="${kind}|${esc(users[0]?.p || "")}|${esc(sg.label)}">${ico("file")}${kind === "skill" ? "Ouvrir SKILL.md" : "Ouvrir le fichier"}</button>` : `<span class="hint">Tool géré dans les réglages de Claude</span>`}</div>`;
+}
+function spark(r, w = 96, hgt = 18) {
+  const bins = 36, span = 3 * 3600, t0 = now() - span, c = new Array(bins).fill(0);
+  (r ? r.ts : []).forEach(t => { if (t >= t0) c[Math.min(bins - 1, Math.floor((t - t0) / span * bins))]++; });
+  const max = Math.max(1, ...c), bw = w / bins;
+  return `<svg class="spark" width="${w}" height="${hgt}" data-tip="Rythme des 3 dernières heures|une barre = 5 minutes">` + c.map((v, i) => {
+    const bh = v ? 3 + Math.sqrt(v / max) * (hgt - 3) : 1.5;
+    const hot = i >= bins - 3 && v;
+    return `<rect x="${(i * bw).toFixed(1)}" y="${(hgt - bh).toFixed(1)}" width="${(bw - 1).toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="${hot ? "var(--live)" : v ? "var(--mute)" : "var(--line)"}" opacity="${v && !hot ? .6 : 1}"/>`;
+  }).join("") + `</svg>`;
+}
+const RANK = { busy: 0, waiting: 1, idle: 2 };
+function agentsOf(name) { return AGENTS.filter(a => a.project === name).sort((a, b) => (a.sub - b.sub) || (RANK[a.status] - RANK[b.status])); }
+const MCP_VERB = { browser_batch: "navigue sur une page", navigate: "ouvre une page", computer: "agit dans la page", javascript_tool: "inspecte la page", read_page: "lit une page", get_page_text: "lit une page", find: "cherche dans la page", screenshot: "regarde la page", preview_start: "ouvre un aperçu", use_figma: "travaille dans Figma", get_screenshot: "regarde une maquette", get_design_context: "lit une maquette", create_session: "ouvre un fichier Figma" };
+function plain(w) {
+  w = String(w || "");
+  if (/^Terminal · /.test(w)) return "commande : " + w.slice(11);
+  let m = w.match(/^([^·]+) · ([a-z_]+)$/);                         // « Navigateur · browser_batch »
+  if (m) { const v = MCP_VERB[m[2]] || m[2].replace(/_/g, " "); return v.toLowerCase().includes(m[1].trim().toLowerCase()) ? v : `${m[1].trim()} : ${v}`; }
+  m = w.match(/^Terminal · (.+)$/); if (m) return "commande : " + m[1];
+  m = w.match(/^Web · (.+)$/); if (m) return "cherche sur le web : " + m[1];
+  m = w.match(/^Skill · (.+)$/); if (m) return "utilise le skill " + m[1];
+  m = w.match(/^(?:Sous-agent|Agent) · (.+)$/); if (m) return "lance un agent : " + m[1];
+  m = w.match(/^Lit (.+)$/); if (m) return "lit " + m[1];
+  m = w.match(/^Écrit (.+)$/); if (m) return "écrit " + m[1];
+  return w;
+}
+const human0 = w => { const f = (w || "").trim().split(/\s+/)[0] || ""; return /^[^A-ZÀ-Ý]/.test((w || "").trim()) || /[=\/$'"]/.test(f) ? "Terminal · " + (f.split("/").pop() || "commande") : w; };
+// « Sous-agent · … » (vocabulaire de Claude Code) devient « Agent · … »
+const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+const human = w => cap(plain(human0(String(w || "").replace(/^Sous-agent\b/, "Agent"))));
+function oneAgent(a) {
+  a = { ...a, what: human(a.what) };
+  const waiting = a.status === "waiting";
+  // en attente, le titre de la session dit de quoi il s'agit ; au travail, l'action en cours
+  const what = waiting ? a.title : (a.what || "réfléchit…");
+  const t = waiting ? "t'attend depuis " + ago(a.since || a.last) : ago(a.last);
+  const sub = waiting ? (a.said ? "« " + a.said + " »" : "attend ta réponse") : (a.sub ? "agent · " : "") + a.title;
+  return `<li class="ag ${a.status}${a.sub ? " sub" : ""}${!waiting && now() - a.last < 3 ? " fresh" : ""}" data-tip="${esc(a.title)}|${esc(waiting ? (a.said || "attend ta réponse") : a.what || "")}"><i class="led"></i><b>${esc(what)}</b><span class="t">${esc(t)}</span><small class="${waiting ? "said" : ""}">${esc(sub)}</small></li>`;
+}
+function agentLines(name, max = 3) {
+  const ags = agentsOf(name);
+  return ags.slice(0, max).map(oneAgent).join("") + (ags.length > max ? `<li class="ag"><i></i><small style="margin:0">+ ${ags.length - max} autre${ags.length - max > 1 ? "s" : ""}</small></li>` : "");
+}
+const BADGE = { busy: "travaille", waiting: "t'attend", recent: "actif il y a peu" };
+
+const REPO_PAL = ["#2a9d8f", "#d0537a", "#9c6b3c", "#1f9fbf", "#64748b", "#b45309", "#0f766e", "#be185d"];
+function repoColor(n) { if (n === HIDDEN) return "#8a877d"; const i = PROJECTS.indexOf(n); return REPO_PAL[(i < 0 ? 0 : i) % REPO_PAL.length]; }
+function mono(n) {
+  const w = label(n).split(/\s+/).filter(x => x.length > 1 && !/^(x|et|de|du)$/i.test(x));
+  const t = (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || "?").slice(0, 2)).toUpperCase();
+  return `<span class="mono" style="--rc:${repoColor(n)}" aria-hidden="true">${esc(t)}</span>`;
+}
+function claudeCount(n, r) {
+  const g = new Set(Object.values(A.links).filter(l => l.p === n).map(l => l.g));
+  const loc = r ? Object.keys(r.locals || {}).length : 0;
+  const tot = g.size + loc;
+  return tot ? `<span class="cc" data-tip="${tot} élément${tot > 1 ? "s" : ""} de Claude utilisé${tot > 1 ? "s" : ""} (24 h)|${g.size} tool${g.size > 1 ? "s" : ""}, skill${g.size > 1 ? "s" : ""} ou agent${g.size > 1 ? "s" : ""} global${g.size > 1 ? "aux" : ""} · ${loc} élément${loc > 1 ? "s" : ""} du repo">${ico("claude")}${tot}</span>` : "";
+}
+function renderRepos() {
+  const names = PROJECTS.filter(n => n !== HIDDEN).concat([HIDDEN]);
+  const st = {}; names.forEach(n => st[n] = repoState(n, A.repos[n]));
+  const pick = s => names.filter(n => st[n] === s && !(n === HIDDEN && s === "sleep")).sort((a, b) => a.localeCompare(b));
+  const notH = l => l.filter(n => n !== HIDDEN);
+  const big = notH([...pick("busy"), ...pick("waiting"), ...pick("recent")]);
+  const calm = [...notH(pick("calm")), ...(st[HIDDEN] !== "sleep" ? [HIDDEN] : [])], sleep = pick("sleep");
+  const selP = SEL && SEL.kind === "repo" ? SEL.id : null;
+  if (selP) { $("#repos").innerHTML = zoomView(selP, names, st); return; }
+  let h = `<h2 class="ph">${ico("repo")}Repos<span class="win">maintenant</span></h2>`;
+  h += big.map(n => {
+    const r = A.repos[n] || { calls: 0, last: 0, mix: {}, locals: {}, touches: {}, ts: [] };
+    const used = ((STRUCT[n] || {}).locals || []).filter(l => r.locals[l.id]);
+    const col = k => k === "skill" ? "--skill" : k === "agent" ? "--sub" : "--rule";
+    const tags = used.map(l => `<span class="tag" style="--c:var(${col(l.kind)})">${esc(l.kind === "rules" ? "CLAUDE.md" : l.label)}</span>`).join("")
+      + Object.keys(r.touches).map(o => `<span class="tag" style="--c:var(--shared)" data-tip="Touche aussi ${esc(o)}|${r.touches[o]} fichier${r.touches[o] > 1 ? "s" : ""} lus ou écrits dans ce repo">→ ${esc(o)}</span>`).join("");
+    return `<article class="card st-${st[n]}${selP === n ? " sel" : ""}" data-p="${esc(n)}" tabindex="0" role="button" aria-label="Ouvrir ${esc(label(n))}" style="--rc:${repoColor(n)}">
+      <i class="port${isFlashing("port:" + n) ? " flash" : ""}" data-port="${esc(n)}"></i>
+      <div class="head">${mono(n)}<h3>${esc(label(n))}</h3>${claudeCount(n, r)}<span class="badge ${st[n]}"><i class="d"></i>${BADGE[st[n]]}</span><span class="spacer"></span>${spark(r)}</div>
+      <ul class="agents">${agentLines(n)}</ul>
+      
+      ${tags ? `<div class="tags">${tags}</div>` : ""}
+    </article>`;
+  }).join("");
+  h += calm.map(n => {
+    const r = A.repos[n];
+    return `<article class="row${selP === n ? " sel" : ""}" data-p="${esc(n)}" tabindex="0" role="button" aria-label="Ouvrir ${esc(label(n))}" style="--rc:${repoColor(n)}"><i class="port${isFlashing("port:" + n) ? " flash" : ""}" data-port="${esc(n)}"></i>
+      ${mono(n)}<b>${esc(label(n))}</b>${claudeCount(n, r)}${["busy", "waiting"].includes(st[n]) ? `<span class="badge ${st[n]}"><i class="d"></i>${BADGE[st[n]]}</span>` : `<span class="when">en pause depuis ${ago(r ? r.last : 0)}</span>`}<span class="spacer"></span>${spark(r, 64, 14)}</article>`;
+  }).join("");
+  if (sleep.length) h += `<div class="sleep"><span>Rien depuis 24 h</span>${sleep.map(n => `<button class="ghost" data-p="${esc(n)}">${mono(n)}${esc(label(n))}</button>`).join("")}</div>`;
+  $("#repos").innerHTML = h;
+}
+
+/* ---------------- Inspecteur ---------------- */
+
+
+
+
+
+/* ---------------- Zoom dans un repo ---------------- */
+const zOpen = {};
+let ZT = [];        // liens « agent → dossier ou skill du repo »
+function agentsToday(n) {
+  const ev = inWin().filter(e => e.project === n);
+  const mine = new Set(((STRUCT[n] || {}).locals || []).map(l => l.id));
+  const by = {};
+  for (const e of ev) {
+    const main = e.parent || e.agent;            // l'activité d'un agent secondaire compte pour son agent principal
+    const a = by[main] || (by[main] = { key: main, n: 0, first: e.ts, last: 0, globs: {}, dirs: {}, locs: {}, wrote: [], subs: {} });
+    if (/:0$/.test(e.id)) a.n++;
+    a.first = Math.min(a.first, e.ts); a.last = Math.max(a.last, e.ts);
+    if (e.parent) a.subs[e.agent] = Math.max(a.subs[e.agent] || 0, e.ts);
+    const lv = liveEv(e);
+    // un skill ou un agent qui appartient au repo est montré dans la colonne du repo, pas dans la colonne Claude
+    const own = e.tgt && (e.tgt.startsWith("skill:") ? "skill:" + e.tgt.slice(6) : e.tgt.startsWith("sub:") ? "agent:" + e.tgt.slice(4) : null);
+    if (own && mine.has(own)) { const l = a.locs[own] || (a.locs[own] = { count: 0, last: 0 }); l.count++; l.last = Math.max(l.last, e.ts); if (lv) l.live = true; }
+    else if (e.tgt === "rule:memory") { const l = a.locs.memory || (a.locs.memory = { count: 0, last: 0 }); l.count++; l.last = Math.max(l.last, e.ts); if (lv) l.live = true; }
+    else if (isGlobal(e)) { const g = a.globs[e.tgt] || (a.globs[e.tgt] = { count: 0, last: 0 }); g.count++; g.last = Math.max(g.last, e.ts); if (lv) g.live = true; }
+    const h = e.hit || {};
+    if (h.project === n && h.block) { const d = a.dirs[h.block] || (a.dirs[h.block] = { count: 0, last: 0 }); d.count++; d.last = Math.max(d.last, e.ts); }
+    if (h.project === n && h.local) { const l = a.locs[h.local] || (a.locs[h.local] = { count: 0, last: 0 }); l.count++; l.last = Math.max(l.last, e.ts); if (liveEv(e)) l.live = true; }
+    if (h.file && h.project === n) a.wrote.push({ file: h.file, path: e.path, ts: e.ts, how: /^(Write|Edit|MultiEdit|NotebookEdit)$/.test(e.tool) ? "écrit" : e.tool === "Bash" ? "terminal" : "lu" });
+  }
+  const live = Object.fromEntries(AGENTS.filter(a => a.project === n).map(a => [a.key, a]));
+  for (const a of AGENTS.filter(a => a.project === n && !a.sub)) if (!by[a.key]) by[a.key] = { key: a.key, n: 0, first: a.last, last: a.last, globs: {}, dirs: {}, locs: {}, wrote: [], subs: {} };
+  const rank = { busy: 0, waiting: 1 };
+  return Object.values(by).filter(a => !OPEN || OPEN.has(a.key)).map(a => {
+    const L = live[a.key] || {};
+    return { ...a, said: L.said || "", status: L.status || "done", what: human(L.what || ""), title: L.title || TITLES[a.key] || TITLES[a.key.slice(0, 8)] || "Session", since: L.since,
+      subN: Object.keys(a.subs).length, subLive: AGENTS.filter(x => x.parent === a.key) };
+  }).sort((x, y) => (rank[x.status] ?? 2) - (rank[y.status] ?? 2) || y.last - x.last);
+}
+
+function zoomView(n, names, st) {
+  const r = A.repos[n] || { calls: 0, last: 0, blocks: {}, locals: {}, ts: [] };
+  const s = st[n], S = STRUCT[n] || { blocks: [], locals: [] };
+  const all = agentsToday(n), shown = all.slice(0, 5), hidden = all.length - shown.length;
+  const col = k => k === "skill" ? "--skill" : k === "agent" ? "--sub" : "--rule";
+  const rules = (S.locals || []).some(l => l.kind === "rules");
+  const blk = id => (S.blocks || []).find(b => b.id === id) || { id, label: id.split("/").pop() };
+  const locOf = id => (S.locals || []).find(l => l.id === id) || { id, label: id.split(":").pop(), kind: id.startsWith("agent:") ? "agent" : "skill" };
+  const wrote = []; const seen = new Set();
+  all.flatMap(a => a.wrote).sort((a, b) => b.ts - a.ts).forEach(f => { if (!seen.has(f.file) && wrote.length < 8) { seen.add(f.file); wrote.push(f); } });
+  const others = names.filter(x => x !== n && (x !== HIDDEN || A.repos[x]));
+
+  const branch = a => {
+    const w = a.status === "waiting", busy = a.status === "busy";
+    const state = w ? `<span class="st w">t'attend</span>` : busy ? `<span class="st b">au travail</span>` : `<span class="st d">en pause</span>`;
+    const globs = Object.entries(a.globs).sort((x, y) => y[1].count - x[1].count).map(([id, v]) => {
+      const g = A.globs[id] || { cat: id.split(":")[0], label: id.split(":").slice(1).join(":") };
+      const loc = id === "rule:memory" ? "memory||" : fileOf(id, g.label), fl = loc ? loc.replace("||", "|" + n + "|") : "";
+      return `<span class="gtag${loc ? " clic" : ""}" data-g="${esc(id)}" data-live="${v.live ? 1 : 0}"${loc ? ` data-locate="${esc(fl)}" role="button" tabindex="0" data-tip="${esc(g.label)}|clic = ouvrir le fichier"` : ""} style="--c:var(${(FAM[g.cat] || FAM.shared).v})">${ico(g.cat in FAM ? g.cat : "shared")}${esc(g.label)}<em>${v.count}</em></span>`;
+    }).join("");
+    ZUSE[a.key] = Object.entries(a.locs).map(([id, v]) => ({ id, live: !!v.live }));
+    const dt = Object.values(a.dirs).reduce((t, v) => t + v.count, 0) || 1;
+    const dirs = Object.entries(a.dirs).sort((x, y) => y[1].count - x[1].count).slice(0, 3);
+    return `<div class="br st-${a.status}" data-br="${esc(a.key)}">
+      <div class="br-h"><i class="led"></i><b>${esc(a.title)}</b>${state}<span class="spacer"></span><em>${w ? "depuis " + ago(a.since || a.last) : busy ? ago(a.last) : "il y a " + ago(a.last)}</em></div>
+      ${w && a.said ? `<div class="br-said">« ${esc(a.said)} »</div>` : ""}
+      <div class="br-body"><div class="br-uses">${globs}${!globs && !Object.keys(a.locs).length ? `<span class="hint">rien de Claude</span>` : ""}</div><div class="br-main">${busy && a.what ? `<div class="br-now">${esc(a.what)}</div>` : ""}
+      ${dirs.length ? `<div class="dirs2">${dirs.map(([id, v]) => `<button data-locate="block|${esc(n)}|${esc(id)}" title="ouvrir"><i style="width:${Math.max(6, v.count / dt * 100)}%"></i><span>${esc(blk(id).label)}</span></button>`).join("")}</div>` : ""}
+      </div></div>
+      ${a.subN ? `<div class="br-sub">↳ ${a.subN} agent${a.subN > 1 ? "s" : ""} secondaire${a.subN > 1 ? "s" : ""} lancé${a.subN > 1 ? "s" : ""}${a.subLive.length ? " · " + a.subLive.length + " en cours" : ""}</div>` : ""}
+    </div>`;
+  };
+
+  return `<article class="zoom st-${s}" data-z="${esc(n)}" style="--rc:${repoColor(n)}">
+    <div class="head">${mono(n)}<h3>${esc(label(n))}</h3>${BADGE[s] ? `<span class="badge ${s}"><i class="d"></i>${BADGE[s]}</span>` : ""}
+      <span class="when">24 dernières heures · ${r.calls} actions</span><span class="spacer"></span>
+      ${n !== HIDDEN ? `<button class="btn" data-locate="repo|${esc(n)}|">${ico("folder")}Ouvrir le dossier</button>` : ""}
+      <button class="icon-btn" id="close" title="Fermer (Échap)" aria-label="Fermer">${ico("x")}</button></div>
+    <div class="zbody">
+      <div class="tree2">
+        <button class="root" ${rules ? `data-locate="rules|${esc(n)}|"` : ""} data-tip="${rules ? "CLAUDE.md|les règles de ce repo, chargées par chaque agent · clic = ouvrir" : "Pas de CLAUDE.md|ce repo n'a pas de règles propres"}">
+          <span class="root-ic">${ico("claude")}</span><span><b>Claude dans ${esc(label(n))}</b><small>${rules ? "suit le CLAUDE.md du repo" : "sans règles propres"} · ${all.length} agent${all.length > 1 ? "s" : ""} en 24 h</small></span>
+        </button>
+        <div class="branches">${shown.map(branch).join("") || `<p class="empty">Aucune conversation ouverte n'a travaillé ici en 24 h.</p>`}
+          ${hidden > 0 ? `<p class="hint" style="padding-left:6px">+ ${hidden} autre${hidden > 1 ? "s" : ""} session${hidden > 1 ? "s" : ""} ouverte${hidden > 1 ? "s" : ""}</p>` : ""}</div>
+      </div>
+      <aside class="zside2">
+        ${repoColumn(n, S, shown)}
+        <h5 class="zh" style="margin-top:16px">${ico("file")}Fichiers touchés · 24 h</h5>
+        <ul class="files">${wrote.map(f => `<li><button ${f.path ? `data-open="${esc(f.path)}"` : ""} data-tip="${esc(f.file)}|${f.how === "écrit" ? "écrit par un agent" : f.how === "terminal" ? "utilisé par une commande de terminal" : "lu par un agent"} · ${ago(f.ts)}">${ico(f.how === "écrit" ? "pencil" : f.how === "terminal" ? "pulse" : "file")}<span><b>${esc(f.file)}</b><small>${f.how}</small></span><em>${ago(f.ts)}</em></button></li>`).join("") || `<li class="empty">Aucun fichier suivi en 24 h.</li>`}</ul>
+      </aside>
+    </div>
+    <div class="zleg"><span><i class="ledm"></i>travaille</span><span><i class="ledw"></i>t'attend</span><span>${mono(n)} propre au repo</span><span><svg width="24" height="6" aria-hidden="true"><path class="wire on" d="M0 3H24" stroke="var(--ink)" stroke-width="2"/></svg>tirets qui défilent : en ce moment</span><span><svg width="24" height="6" aria-hidden="true"><path class="wire past" d="M1 3H23" stroke="var(--ink)" stroke-width="2"/></svg>trait pâle : plus tôt (24 h)</span></div>
+  </article>
+  <div class="sleep"><span>Autres repos</span>${others.map(o => `<button class="ghost" data-p="${esc(o)}">${["busy", "waiting"].includes(st[o]) ? `<i class="dot st-${st[o]}"></i>` : ""}${mono(o)}${esc(label(o))}</button>`).join("")}</div>`;
+}
+
+function drawNet() { ZT = []; }
+
+/* Colonne « Claude dans ce repo » : les skills, agents, règles et mémoire propres au repo, présentés comme la colonne
+   Claude (mêmes familles, mêmes couleurs). Ce qui sert aux conversations ouvertes est épinglé et relié par un fil. */
+let ZUSE = {};                 // conversation -> éléments du repo qu'elle a utilisés (rempli par zoomView)
+const zFam = {};
+function repoColumn(n, S, agents) {
+  const use = {};
+  agents.forEach(a => { for (const [id, v] of Object.entries(a.locs)) {
+    const u = use[id] || (use[id] = { count: 0, last: 0, live: false }); u.count += v.count; u.last = Math.max(u.last, v.last); u.live = u.live || !!v.live; } });
+  const locs = S.locals || [];
+  const fams = [
+    ["skill", "Skills", "skill", locs.filter(l => l.kind === "skill").map(l => ({ id: l.id, name: l.label, spec: `skill|${n}|${l.label}` }))],
+    ["sub", "Agents", "sub", locs.filter(l => l.kind === "agent").map(l => ({ id: l.id, name: l.label, spec: `agent|${n}|${l.label}` }))],
+    ["rule", "Règles & mémoire", "rule", [...(locs.some(l => l.kind === "rules") ? [{ id: "rules", name: "CLAUDE.md", spec: `rules|${n}|` }] : []),
+      { id: "memory", name: "Mémoire", spec: `memory|${n}|` }]],
+  ];
+  let h = `<div class="rcol"><div class="claude-h">${mono(n)}<div><h2 class="ct2">Propre à ${esc(label(n))}</h2></div></div>`;
+  for (const [key, title, icon, items] of fams) {
+    if (!items.length) continue;
+    const on = items.filter(x => use[x.id]), rest = items.filter(x => !use[x.id]), open = zFam[n + key];
+    const chip = (x, idle) => { const u = use[x.id];
+      return `<button class="chip lchip${idle ? " idle" : ""}" data-l="${esc(x.id)}" data-locate="${esc(x.spec)}" data-tip="${esc(x.name)}|${FAM[key].one} propre à ce repo · ${u ? `${u.count} appel${u.count > 1 ? "s" : ""} · dernier il y a ${ago(u.last)}` : "pas utilisé par les conversations ouvertes"} · clic = ouvrir le fichier">${u && u.live ? `<i class="now"></i>` : ""}<span>${esc(x.name)}</span>${u ? `<em>${u.count}</em>` : ""}</button>`; };
+    h += `<div class="fam" style="--c:var(${FAM[key].v});--ct:var(${FAM[key].v}-t)"><button class="fam-h" data-zfam="${esc(n + key)}" aria-expanded="${!!open}">${ico(icon)}<b>${title}</b>${on.length ? `<span class="lv">${on.length} ici</span>` : ""}<span class="n">${items.length}</span><span class="car" aria-hidden="true">${rest.length ? (open ? "−" : "+") : ""}</span></button>`
+      + on.map(x => chip(x)).join("") + (open && rest.length ? `<div class="idle-list">${rest.map(x => chip(x, true)).join("")}</div>` : "") + `</div>`;
+  }
+  return h + `</div>`;
+}
+
+/* ---------------- Pistes (SVG) ---------------- */
+// un fil qui part d'un élément (x1, y1), descend un couloir vertical (lx) et se branche sur plusieurs destinations
+function busPaths(x1, y1, lx, ends, color, at) {
+  const seg = (cls, d) => `<path class="wire ${cls}" ${at} d="${d}" stroke="${color}" stroke-width="2"/>`;
+  const ys = ends.map(e => e.ty), y0 = Math.min(y1, ...ys), yN = Math.max(y1, ...ys);
+  const live = ends.filter(e => e.live);
+  let p = "";
+  if (live.length) {
+    // les tirets s'arrêtent au dernier branchement en direct ; au-delà, le fil redevient pâle
+    const ly = [y1, ...live.map(e => e.ty)], a = Math.min(...ly), b = Math.max(...ly);
+    ends.filter(e => e.ty < a).forEach(e => p += seg("past", `M${lx},${a} V${e.ty} H${e.tx}`));
+    ends.filter(e => e.ty > b).forEach(e => p += seg("past", `M${lx},${b} V${e.ty} H${e.tx}`));
+    p += seg("on", `M${x1},${y1} H${lx} M${lx},${a} V${b}`);
+  } else p += seg("past", `M${x1},${y1} H${lx} M${lx},${y0} V${yN}`);
+  ends.forEach(e => p += seg(e.live ? "on" : "past", `M${lx},${e.ty} H${e.tx}`));
+  return p;
+}
+function drawZoomWires(stage, svg, sr, sc) {
+  const er = $("#eco").getBoundingClientRect();
+  const groups = {};
+  const box = (document.querySelector(".zbody") || document.body).getBoundingClientRect();
+  document.querySelectorAll("#repos .gtag[data-g]").forEach(t => {
+    const b = t.getBoundingClientRect(); if (b.bottom < box.top || b.top > box.bottom) return;   // hors de la zone visible
+    (groups[t.dataset.g] = groups[t.dataset.g] || []).push(t);
+  });
+  const items = Object.entries(groups).map(([g, ts]) => ({ g, ts, chip: document.querySelector(`#eco .chip[data-g="${CSS.escape(g)}"]`) }))
+    .filter(x => x.chip && A.globs[x.g]);
+  items.forEach(x => x.cy = x.chip.getBoundingClientRect().top);
+  items.sort((a, b) => a.cy - b.cy);
+  const LG = 13, n = items.length;
+  stage.style.setProperty("--bus", Math.max(56, n * LG + 44) + "px");
+  const x0 = (er.right - sr.left) / sc + 18;
+  const P = (x, y) => [(x - sr.left) / sc, (y - sr.top) / sc];
+  let paths = "", pads = "";
+  items.forEach((x, i) => {
+    const lx = x0 + (n - 1 - i) * LG;      // l'élément le plus haut prend le couloir le plus à droite : moins de croisements
+    const cr = x.chip.getBoundingClientRect(), [x1, y1] = P(cr.right, cr.top + cr.height / 2);
+    const g = A.globs[x.g], color = `var(${FAM[g.cat].v})`;
+    const ends = x.ts.map(t => { const b = t.getBoundingClientRect(); const [tx, ty] = P(b.left, b.top + b.height / 2); return { tx, ty, live: t.dataset.live === "1" }; });
+    const at = `data-g="${esc(x.g)}" data-p="${esc(SEL.id)}"`;
+    paths += busPaths(x1, y1, lx, ends, color, at);
+    ends.forEach(e => pads += `<circle class="pad" ${at} cx="${lx}" cy="${e.ty}" r="3.2" fill="${color}"/><circle class="pad" ${at} cx="${e.tx}" cy="${e.ty}" r="2.6" fill="${color}"/>`);
+    pads += `<circle class="pad" ${at} cx="${x1}" cy="${y1}" r="2.6" fill="${color}"/>`;
+  });
+  // éléments propres au repo (colonne de droite) -> bord droit des conversations qui s'en servent
+  const zs = document.querySelector(".zside2"), zb = document.querySelector(".zbody");
+  const side = zs && zs.getBoundingClientRect().left > document.querySelector(".tree2").getBoundingClientRect().right - 2;
+  if (zs && zb && side) {          // en petit écran la colonne passe dessous : pas de fil en travers
+    const lch = [...zs.querySelectorAll(".lchip[data-l]:not(.idle)")];
+    const LL = 11, gap = Math.max(28, lch.length * LL + 26) + "px";
+    if (zb.style.getPropertyValue("--zbus") !== gap) zb.style.setProperty("--zbus", gap);
+    const zr = zs.getBoundingClientRect();
+    const famOf = id => id.startsWith("skill:") ? "--skill" : id.startsWith("agent:") ? "--sub" : "--rule";
+    const brs = [...document.querySelectorAll(".br[data-br]")].map(el => ({ el, r: el.getBoundingClientRect(), uses: ZUSE[el.dataset.br] || [], k: 0 }));
+    lch.map(c => ({ c, id: c.dataset.l, cr: c.getBoundingClientRect() })).sort((p, q) => p.cr.top - q.cr.top).forEach((x, i) => {
+      if (x.cr.bottom < Math.max(zr.top, box.top) || x.cr.top > Math.min(zr.bottom, box.bottom)) return;   // caché par le défilement
+      const ends = [];
+      brs.forEach(b => { const u = b.uses.find(u => u.id === x.id); if (!u) return;
+        if (b.r.bottom < box.top || b.r.top > box.bottom) return;
+        const [tx, ty] = P(b.r.right, Math.min(b.r.bottom - 8, b.r.top + 21 + b.k++ * 9)); ends.push({ tx, ty, live: u.live }); });
+      if (!ends.length) return;
+      const [x1, y1] = P(x.cr.left, x.cr.top + x.cr.height / 2), lx = (zr.left - sr.left) / sc - 10 - i * LL;
+      const color = `var(${famOf(x.id)})`, at = `data-l="${esc(x.id)}" data-p="${esc(SEL.id)}"`;
+      paths += busPaths(x1, y1, lx, ends, color, at);
+      ends.forEach(e => pads += `<circle class="pad" ${at} cx="${lx}" cy="${e.ty}" r="3.2" fill="${color}"/><circle class="pad" ${at} cx="${e.tx}" cy="${e.ty}" r="2.6" fill="${color}"/>`);
+      pads += `<circle class="pad" ${at} cx="${x1}" cy="${y1}" r="2.6" fill="${color}"/>`;
+    });
+  }
+  svg.innerHTML = paths + pads;
+  applyFocus();
+}
+
+function drawWires() {
+  const stage = $("#stage"), svg = $("#wires"), sr = stage.getBoundingClientRect();
+  const sc = stage.offsetWidth ? sr.width / stage.offsetWidth : 1;
+  if (SEL && SEL.kind === "repo") return drawZoomWires(stage, svg, sr, sc);
+  const ports = [...document.querySelectorAll("[data-port]")];
+  // un fil par lien : chacun a son propre couloir vertical et sa propre entrée sur la carte
+  const zr = SEL && SEL.kind === "repo" ? SEL.id : null;
+  const hg = hovered && hovered[0] === "g" ? hovered[1] : null;
+  const src = zr ? (hg ? [...document.querySelectorAll(`#repos .gtag[data-g="${CSS.escape(hg)}"]`)].map((t, i) => { t.dataset.port2 = "t" + i; return { p: "t" + i, g: hg, count: 1, last: +t.dataset.last || 0, repo: zr }; }) : [])
+                 : Object.values(A.links).filter(l => l.live).map(l => ({ ...l, repo: l.p }));
+  const links = src.map(l => ({ l, chip: document.querySelector(`.chip[data-g="${CSS.escape(l.g)}"]`),
+      port: zr ? document.querySelector(`[data-port2="${CSS.escape(l.p)}"]`) : ports.find(p => p.dataset.port === l.p) }))
+    .filter(x => x.chip && x.port);
+  const er = $("#eco").getBoundingClientRect();
+  const visible = links.filter(x => { const c = x.chip.getBoundingClientRect(); return c.bottom >= er.top && c.top <= er.bottom; });
+  const LG = 14;
+  stage.style.setProperty("--bus", Math.max(56, visible.length * LG + 40) + "px");
+  const x0 = (er.right - sr.left) / sc + 16;
+  // ordre des couloirs : les fils qui partent le plus haut prennent le couloir le plus à droite, pour ne pas se croiser
+  visible.forEach(x => { x.cy = x.chip.getBoundingClientRect().top; x.py = x.port.getBoundingClientRect().top; });
+  visible.sort((a, b) => a.py - b.py || a.cy - b.cy);
+  const perPort = {};
+  let paths = "", pads = "";
+  // barre d'entrée haute (zoom) : chaque fil entre à sa hauteur, sans se croiser
+  const taken = [];
+  visible.sort((a, b) => a.cy - b.cy);
+  visible.forEach((x, i) => {
+    const { l } = x, cr = x.chip.getBoundingClientRect(), pr = x.port.getBoundingClientRect();
+    const k = perPort[l.p] = (perPort[l.p] || 0) + 1;
+    const x1 = (cr.right - sr.left) / sc, y1 = (cr.top + cr.height / 2 - sr.top) / sc;
+    const tall = false;
+    let y2 = tall ? Math.min((pr.bottom - sr.top) / sc - 8, Math.max((pr.top - sr.top) / sc + 8, y1)) : (pr.top - sr.top) / sc + 2 + (k - 1) * 7;
+    if (tall) { while (taken.some(t => Math.abs(t - y2) < 9)) y2 += 9; taken.push(y2); }
+    const lx = x0 + (tall ? i : visible.length - 1 - i) * LG, x2 = (pr.left - sr.left) / sc + (tall ? 0 : 4);
+    const g = A.globs[l.g], color = `var(${FAM[g.cat].v})`;
+    const r = 5, dy = y2 > y1 ? r : -r;
+    const d = Math.abs(y2 - y1) < 2 * r ? `M${x1},${y1} H${x2}` : `M${x1},${y1} H${lx - r} Q${lx},${y1} ${lx},${y1 + dy} V${y2 - dy} Q${lx},${y2} ${lx + r},${y2} H${x2}`;
+    const liveL = !!l.live;
+    paths += `<path class="wire${liveL ? " on" : ""}${isFlashing("w:" + l.repo + "|" + l.g) ? " pulse" : ""}" data-p="${esc(l.repo)}" data-g="${esc(l.g)}" data-a="${esc(l.p)}" d="${d}" stroke="${color}" stroke-width="2" opacity=".95"/>`;
+    pads += `<circle class="pad" data-p="${esc(l.p)}" data-g="${esc(l.g)}" cx="${x2}" cy="${y2}" r="3" fill="${color}"/><circle class="pad" data-p="${esc(l.p)}" data-g="${esc(l.g)}" cx="${x1}" cy="${y1}" r="2.5" fill="${color}"/>`;
+  });
+  if (!zr) { const rw = repoWires(sr, sc); paths += rw[0]; pads += rw[1]; }
+  svg.innerHTML = paths + pads;
+  applyFocus();
+}
+
+// liens entre repos : un agent qui travaille touche en ce moment (< 2 min) les fichiers d'un autre repo.
+// Le fil part du bord droit de son repo et entre dans l'autre par la droite, dans un couloir à droite des cartes.
+function repoWires(sr, sc) {
+  const box = n => document.querySelector(`#repos .card[data-p="${CSS.escape(n)}"], #repos .row[data-p="${CSS.escape(n)}"]`);
+  const rl = [];
+  for (const r of Object.values(A.repos)) for (const o of Object.keys(r.tlive || {}))
+    { const a = box(r.name), b = box(o); if (a && b) rl.push({ s: r.name, o, a, b }); }
+  const rp = $("#repos"), pad = (rl.length ? 22 + rl.length * 12 : 18) + "px";
+  if (rp.style.paddingRight !== pad) rp.style.paddingRight = pad;      // le couloir s'ouvre seulement s'il y a des liens
+  const vr = rp.getBoundingClientRect();
+  let paths = "", pads = "";
+  rl.forEach((x, i) => {
+    const ar = x.a.getBoundingClientRect(), br = x.b.getBoundingClientRect();
+    const y1 = (ar.top + 22 + i * 6 - sr.top) / sc, y2 = (br.top + Math.min(22, br.height / 2) + i * 6 - sr.top) / sc;
+    const xa = (ar.right - sr.left) / sc, xb = (br.right - sr.left) / sc, lx = (vr.right - sr.left) / sc - 12 - i * 12;
+    if (ar.bottom < vr.top || ar.top > vr.bottom || br.bottom < vr.top || br.top > vr.bottom) return;   // repo caché par le défilement
+    const color = repoColor(x.s), r = 5, dy = y2 > y1 ? r : -r;
+    const at = `data-p="${esc(x.s)}" data-p2="${esc(x.o)}"`;
+    paths += `<path class="wire on" ${at} d="M${xa},${y1} H${lx - r} Q${lx},${y1} ${lx},${y1 + dy} V${y2 - dy} Q${lx},${y2} ${lx - r},${y2} H${xb + 1}" stroke="${color}" stroke-width="2"><title>${esc(label(x.s))} touche ${esc(label(x.o))} en ce moment</title></path>`;
+    pads += `<circle class="pad" ${at} cx="${xa}" cy="${y1}" r="3" fill="${color}"/><path class="pad" ${at} d="M${xb + 1},${y2} L${xb + 7},${y2 - 4} L${xb + 7},${y2 + 4}Z" fill="${color}"/>`;
+  });
+  return [paths, pads];
+}
+
+/* Isoler des pistes : au survol, sinon selon la sélection */
+let hovered = null;
+function applyFocus() {
+  const stage = $("#stage");
+  document.querySelectorAll(".hl").forEach(x => x.classList.remove("hl"));
+  // en zoom, rien n'est estompé tant qu'on ne survole rien
+  const f = hovered || (SEL && SEL.kind === "global" ? ["g", SEL.id] : null);
+  if (!f) { stage.classList.remove("focusing"); return; }
+  const wires = [...document.querySelectorAll(`#wires [data-${f[0]}="${CSS.escape(f[1])}"]` + (f[0] === "p" ? `, #wires [data-p2="${CSS.escape(f[1])}"]` : ""))];
+  stage.classList.add("focusing");
+  if (f[0] === "p") document.querySelector(`.card[data-p="${CSS.escape(f[1])}"], .row[data-p="${CSS.escape(f[1])}"]`)?.classList.add("hl");
+  if (f[0] === "g") document.querySelector(`.chip[data-g="${CSS.escape(f[1])}"]`)?.classList.add("hl");
+  wires.forEach(w => {
+    w.classList.add("hl");
+    if (w.dataset.g) document.querySelector(`.chip[data-g="${CSS.escape(w.dataset.g)}"]`)?.classList.add("hl");
+    for (const p of [w.dataset.p, w.dataset.p2]) if (p) document.querySelector(`.card[data-p="${CSS.escape(p)}"], .row[data-p="${CSS.escape(p)}"]`)?.classList.add("hl");
+  });
+}
+
+/* ---------------- Interactions ---------------- */
+const tipEl = $("#tip");
+document.addEventListener("focusin", e => {
+  const el = e.target.closest(".chip[data-g], .gtag[data-g], .card[data-p], .row[data-p]");
+  if (!el) return;
+  hovered = el.dataset.g ? ["g", el.dataset.g] : ["p", el.dataset.p]; applyFocus();
+  if (SEL && SEL.kind === "repo") drawWires();
+});
+document.addEventListener("mouseover", e => {
+  const inStage = e.target.closest("#eco, #repos");
+  const chip = inStage && e.target.closest(".chip[data-g], .gtag[data-g]"), card = inStage && e.target.closest(".card[data-p], .row[data-p]");
+  const next = chip ? ["g", chip.dataset.g] : card ? ["p", card.dataset.p] : null;
+  if (JSON.stringify(next) !== JSON.stringify(hovered)) {
+    hovered = next; applyFocus();
+    if (SEL && SEL.kind === "repo") { drawWires(); document.querySelectorAll(".gtag.hl2").forEach(x => x.classList.remove("hl2")); if (next && next[0] === "g") document.querySelectorAll(`.gtag[data-g="${CSS.escape(next[1])}"]`).forEach(x => x.classList.add("hl2")); }
+  }
+});
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest("[data-tip]");
+  if (!t) { tipEl.style.opacity = 0; return; }
+  const [a, b] = t.dataset.tip.split("|");
+  tipEl.innerHTML = `${esc(a)}${b ? `<small>${esc(b)}</small>` : ""}`; tipEl.style.opacity = 1;
+  tipEl.style.left = Math.min(innerWidth - 330, e.clientX + 14) + "px"; tipEl.style.top = Math.min(innerHeight - 60, e.clientY + 14) + "px";
+});
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.opacity = 0, 2200); }
+async function openPath(path) {
+  const r = await fetch("/open", { method: "POST", headers: { "Content-Type": "application/json", "X-Dash": "1" }, body: JSON.stringify({ path }) }).then(r => r.json()).catch(() => ({}));
+  toast(r.ok ? "Ouvert dans le Finder" : "Impossible d'ouvrir ce fichier");
+}
+async function locateAndOpen(spec) {
+  const [kind, project, name] = spec.split("|");
+  const r = await fetch(`/locate?kind=${kind}&project=${encodeURIComponent(project)}&name=${encodeURIComponent(name)}`).then(r => r.json()).catch(() => ({}));
+  if (r.path) openPath(r.path); else toast("Fichier introuvable sur ce Mac");
+}
+async function select(kind, id) {
+  if (SEL && SEL.kind === kind && SEL.id === id) SEL = null;    // re-clic = refermer
+  else {
+    SEL = { kind, id };
+    if (kind === "repo" && id !== HIDDEN && !STRUCT[id]) await loadStruct(id);
+  }
+  hovered = null; render();
+}
+document.addEventListener("click", e => {
+  const t = e.target;
+  const zf = t.closest("[data-zfam]"); if (zf) { zFam[zf.dataset.zfam] = !zFam[zf.dataset.zfam]; render(); return; }
+  const zo = t.closest("[data-zopen]"); if (zo) { zOpen[zo.dataset.zopen] = !zOpen[zo.dataset.zopen]; render(); return; }
+  if (t.closest("[data-find]")) return;
+  // une seule famille dépliée à la fois : les éléments en service des autres restent à l'écran
+  const sec = t.closest("[data-sec]"); if (sec) { const k = sec.dataset.sec, was = open_[k]; Object.keys(open_).forEach(x => open_[x] = false); open_[k] = !was; render(); return; }
+  const more = t.closest("[data-more]"); if (more) { showAll[more.dataset.more] = !showAll[more.dataset.more]; render(); return; }
+  if (t.closest("#close")) { SEL = null; render(); return; }
+  const op = t.closest("[data-open]"); if (op) { openPath(op.dataset.open); return; }
+  const lo = t.closest("[data-locate]"); if (lo) { locateAndOpen(lo.dataset.locate); if (lo.dataset.g && lo.closest("#eco")) select("global", lo.dataset.g); return; }
+  const g = t.closest("[data-g]"); if (g && !g.closest("#wires")) { select("global", g.dataset.g); return; }
+  const p = t.closest("[data-p]"); if (p) { select("repo", p.dataset.p); return; }
+  if (t.closest("#stage") && !t.closest(".panel, .card, .row, .sleep, .zoom") && SEL) { SEL = null; render(); }
+});
+document.addEventListener("input", e => {
+  const f = e.target.closest("[data-find]"); if (!f) return;
+  FILTER[f.dataset.find] = f.value; const pos = f.selectionStart; render();
+  const nf = document.querySelector(`[data-find="${CSS.escape(f.dataset.find)}"]`); if (nf) { nf.focus(); nf.setSelectionRange(pos, pos); }
+});
+addEventListener("keydown", e => {
+  if (e.key === "Escape" && SEL) { SEL = null; render(); }
+  const el = document.activeElement;
+  if ((e.key === "Enter" || e.key === " ") && el && el.matches("article[data-p]")) { e.preventDefault(); select("repo", el.dataset.p); }
+});
+$("#theme").onclick = () => {
+  const dark = document.documentElement.dataset.theme === "dark";
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("maquette-theme", dark ? "light" : "dark"); } catch (e) {}
+  render();
+};
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 100); });
+
+/* ---------------- Direct ---------------- */
+function flash(ids, ms = 1400) { const u = Date.now() + ms; ids.forEach(id => flashes.set(id, u)); setTimeout(render, ms + 30); }
+function isFlashing(id) { const u = flashes.get(id); if (u && u < Date.now()) flashes.delete(id); return !!(u && u >= Date.now()); }
+async function loadStruct(name) {
+  if (name === HIDDEN || STRUCT[name]) return;
+  try { STRUCT[name] = await (await fetch("/project?name=" + encodeURIComponent(name))).json(); } catch (e) {}
+}
+let pending = null;
+const soon = () => { if (!pending) pending = setTimeout(() => { pending = null; render(); }, 250); };
+
+async function boot() {
+  let h;
+  try { h = await (await fetch("/history")).json(); }
+  catch (e) {
+    $("#live").classList.add("off"); $("#live span").textContent = "serveur arrêté";
+    $("#repos").innerHTML = `<p class="empty" style="padding:20px">Le serveur de la Carte mère ne répond pas. Il redémarre seul en général ; sinon, double-clique sur « Dashboard Projets » dans le dossier du tableau de bord, puis recharge la page.</p>`;
+    return;
+  }
+  PROJECTS = h.projects; EVENTS = h.events; AGENTS = h.agents || []; TITLES = h.titles || {}; OPEN = h.open ? new Set(h.open) : null;
+  try { INV = await (await fetch("/inventory")).json(); } catch (e) {}
+  await Promise.all(PROJECTS.map(loadStruct));
+  render();
+  const es = new EventSource("/events");
+  // après une coupure (serveur redémarré), on recharge l'historique : sinon la page garde des données périmées
+  let lost = false;
+  es.onopen = async () => {
+    $("#live").classList.remove("off"); $("#live span").textContent = "en direct";
+    if (!lost) return;
+    lost = false;
+    try {
+      const h2 = await (await fetch("/history")).json();
+      PROJECTS = h2.projects; EVENTS = h2.events; AGENTS = h2.agents || []; TITLES = h2.titles || {}; OPEN = h2.open ? new Set(h2.open) : null;
+      try { INV = await (await fetch("/inventory")).json(); } catch (e) {}
+      await Promise.all(PROJECTS.map(loadStruct));
+      render();
+    } catch (e) {}
+  };
+  es.onerror = () => { lost = true; $("#live").classList.add("off"); $("#live span").textContent = "serveur arrêté"; };
+  es.onmessage = m => {
+    const msg = JSON.parse(m.data);
+    if (msg.type === "agents") { AGENTS = msg.agents; if (msg.open) OPEN = new Set(msg.open); soon(); }
+    else if (msg.type === "calls") {
+      const ids = [];
+      for (const e of msg.events) {
+        EVENTS.push(e);
+        if (NOISE.has(e.tgt)) continue;
+        ids.push("port:" + e.project);
+        if (isGlobal(e)) ids.push(e.tgt, "w:" + e.project + "|" + e.tgt);
+        if (e.tgt && e.tgt.startsWith("proj:")) ids.push("port:" + e.tgt.slice(5));
+      }
+      flash(ids); soon();
+    }
+  };
+  setInterval(render, 15000);
+}
+$("#eco").addEventListener("scroll", () => requestAnimationFrame(drawWires));
+document.addEventListener("scroll", e => { if (e.target.closest && e.target.closest(".zbody, .tree2, .repos")) requestAnimationFrame(drawWires); }, true);
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Un dossier de projets par ligne. Chaque sous-dossier devient un repo de la carte.
+# Le symbole ~ veut dire « ton dossier personnel ». Les lignes qui commencent par # sont ignorées.
+~/Projets
+# ~/Documents/Clients
+# ~/Library/CloudStorage/MonDrive/Projets
