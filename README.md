@@ -11,7 +11,7 @@ Je menais huit projets en parallèle, et je ne savais plus ce qui tournait, ni o
 Avec des projets fictifs. Rien n'est lu sur ton ordinateur.
 
 ```bash
-git clone https://github.com/rapmeyro/carte-mere.git
+git clone https://github.com/raphael-meyrou/carte-mere.git
 cd carte-mere
 python3 demo.py
 ```
@@ -22,7 +22,7 @@ Puis ouvre http://localhost:8766.
 
 Colle ce message dans Claude Code :
 
-> Installe-moi la Carte mère : https://github.com/rapmeyro/carte-mere
+> Installe-moi la Carte mère : https://github.com/raphael-meyrou/carte-mere
 > Clone-la dans le dossier Projets de mon dossier personnel, lis son CLAUDE.md et suis-le pas à pas.
 > Montre-moi les dossiers de projets que tu trouves et demande-moi lesquels garder avant d'écrire quoi que ce soit.
 

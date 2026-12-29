@@ -20,7 +20,7 @@ Dis-moi ce qui a marché ou pas (onglet **Issues**), ça m'aide à finir ces ver
 
 1. Ouvre Claude Code, dans n'importe quel dossier, et colle ce message :
 
-   > Installe-moi la Carte mère : https://github.com/rapmeyro/carte-mere
+   > Installe-moi la Carte mère : https://github.com/raphael-meyrou/carte-mere
    > Clone-la dans le dossier Projets de mon dossier personnel, lis son CLAUDE.md et suis-le pas à pas.
    > Montre-moi les dossiers de projets que tu trouves et demande-moi lesquels garder avant d'écrire quoi que ce soit.
 
