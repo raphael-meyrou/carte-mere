@@ -1,7 +1,8 @@
 # Installer la Carte mère
 
-La Carte mère montre en direct ce que font tes agents Claude Code dans tes projets : à gauche Claude (ses tools,
-skills, agents, règles et mémoire), à droite tes projets, et un fil entre les deux pour chaque outil en service.
+La Carte mère montre en direct ce que font tes agents Claude Code dans tes projets : à gauche ce qui est commun à tous
+(tools, skills, agents, règles et mémoire), à droite les projets au travail et ce qui n'est qu'à eux, et un fil pour
+chaque outil en service. En bas, les projets qui attendent ta réponse et ceux au calme.
 Elle tourne sur ton ordinateur. Rien n'est envoyé ailleurs, et elle ne répond qu'à ton ordinateur (pas au réseau).
 
 **Il te faut :** Claude Code (app de bureau, onglet Code, terminal ou extension d'éditeur), Python 3.9 ou plus récent

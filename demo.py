@@ -38,8 +38,10 @@ PROJ = {
     "design-system-atlas": (["tokens", "composants", "docs", "src"],
                             [("rules", "CLAUDE.md", "rules"), ("skill:tokens-atlas", "tokens-atlas", "skill"),
                              ("agent:verif-contraste", "verif-contraste", "agent")]),
-    "Étude télétravail": (["entretiens", "synthese", "livrables"], [("rules", "CLAUDE.md", "rules")]),
-    "deck-strategie-2027": (["sources", "slides", "exports"], [("rules", "CLAUDE.md", "rules")]),
+    "Étude télétravail": (["entretiens", "synthese", "livrables"],
+                          [("rules", "CLAUDE.md", "rules"), ("skill:grille-entretien", "grille-entretien", "skill")]),
+    "deck-strategie-2027": (["sources", "slides", "exports"],
+                            [("rules", "CLAUDE.md", "rules"), ("skill:modele-deck", "modele-deck", "skill")]),
     "newsletter-asso": (["numeros", "images"], []),
     "carnet-recettes": (["src", "assets", "recettes"], [("rules", "CLAUDE.md", "rules")]),
     "portfolio": (["projets", "site"], []),
@@ -80,8 +82,8 @@ def act(spec, project):
         return "Skill", [{"tgt": None, "cat": "local", "label": None, "what": "Skill · " + spec[1],
                           "hit": {"project": project, "local": "skill:" + spec[1]}, "path": None}]
     if k == "local-agent":
-        return "Agent", [{"tgt": "sub:" + spec[1], "cat": "sub", "label": spec[1], "what": "Sous-agent · " + spec[2],
-                          "hit": None, "path": None}]
+        return "Agent", [{"tgt": None, "cat": "local", "label": None, "what": "Sous-agent · " + spec[2],
+                          "hit": {"project": project, "local": "agent:" + spec[1]}, "path": None}]
     if k == "agent":
         return "Agent", [{"tgt": "sub:" + spec[1], "cat": "sub", "label": spec[1], "what": "Sous-agent · " + spec[2],
                           "hit": None, "path": None}]
@@ -111,41 +113,42 @@ def act(spec, project):
 # --------------------------------------------------------------------------
 # Les sessions ouvertes et leur scénario sur la boucle (secondes depuis le début de la boucle)
 # --------------------------------------------------------------------------
-# phases : liste de (début, état) ; état = busy | waiting. Avant la première phase : « waiting ».
+# phases : liste de (début, état) ; état = busy | waiting. Un état qui court depuis la fin de la boucle d'avant garde son vrai début.
+# w : depuis combien de minutes la session attend déjà au lancement.
 SESSIONS = [
     dict(key="7c1e9a52-velo", project="Appli vélo partagé", title="Parcours de location en 3 écrans",
-         phases=[(0, "busy"), (100, "waiting")],
+         phases=[(0, "busy"), (52, "waiting"), (84, "busy")],
          said="Les trois écrans sont prêts dans 02_design. Je les envoie dans Figma ?",
          acts=[("mcp", "Figma", "get_design_context"), ("read", "01_recherche/irritants-location.md"),
                ("local-skill", "parcours-utilisateur"), ("skill", "frontend-design"),
                ("write", "02_design/ecran-reservation.html"), ("mcp", "Navigateur", "screenshot"),
                ("write", "02_design/ecran-deverrouillage.html"), ("rule", "memory")]),
     dict(key="3fa04d18-musee", project="Refonte site musée", title="Maquette de la page Expositions",
-         phases=[(0, "busy"), (19, "waiting")],
+         phases=[(0, "busy"), (18, "waiting"), (104, "busy")],
          said="Je garde le bandeau sombre en haut de la page Expositions, ou on teste la version claire ?",
          acts=[("skill", "web-design-guidelines"), ("read", "brief/arborescence.md"),
                ("write", "maquettes/expositions.html"), ("local-agent", "relecteur-accessibilite", "relire la page"),
                ("mcp", "Chrome", "navigate")]),
     dict(key="b82d6c07-atlas", project="design-system-atlas", title="Tokens de couleur, version 2",
-         phases=[(5, "busy"), (85, "waiting")],
+         phases=[(0, "busy"), (76, "waiting"), (116, "busy")],
          said="Deux couleurs ne passent pas le contraste AA. Je propose des teintes plus foncées ?",
          acts=[("read", "tokens/couleurs.json"), ("local-skill", "tokens-atlas"), ("mcp", "Figma", "get_variable_defs"),
                ("local-agent", "verif-contraste", "contraste des boutons"), ("write", "tokens/couleurs.json"),
                ("bash", "Génère la documentation des tokens"), ("write", "docs/couleurs.md"), ("rule", "claude")]),
     dict(key="e40b71c3-tele", project="Étude télétravail", title="Synthèse des 12 entretiens",
-         phases=[(0, "waiting")],
+         phases=[(0, "waiting"), (58, "busy"), (96, "waiting")], w=26,
          said="La synthèse est prête : 4 thèmes et 9 citations. Je la mets en Word ou en page web ?",
-         acts=[("mcp", "Google Drive", "search"), ("read", "entretiens/entretien-07.md"), ("skill", "docx"),
+         acts=[("mcp", "Google Drive", "search"), ("local-skill", "grille-entretien"), ("read", "entretiens/entretien-07.md"), ("skill", "docx"),
                ("write", "synthese/synthese-entretiens.md")]),
     dict(key="5d93f2aa-deck", project="deck-strategie-2027", title="Deck stratégie, 12 slides",
-         phases=[(0, "waiting"), (12, "busy"), (110, "waiting")],
-         said="Le deck est prêt en PowerPoint et en PDF dans exports.",
-         acts=[("mcp", "Google Drive", "fetch"), ("skill", "pptx"), ("read", "sources/chiffres-2026.xlsx"),
+         phases=[(0, "waiting"), (24, "busy"), (108, "waiting")], w=4,
+         said="Le deck est prêt en PowerPoint et en PDF dans exports. Tu le valides ?",
+         acts=[("mcp", "Google Drive", "fetch"), ("skill", "pptx"), ("local-skill", "modele-deck"), ("read", "sources/chiffres-2026.xlsx"),
                ("skill", "canvas-design"), ("write", "slides/deck-strategie.pptx"), ("agent", "relecteur", "relire le deck"),
-               ("shared", "Documents", "charte-graphique.pdf")]),
+               ("shared", "Documents", "charte-graphique.pdf"), ("write", "exports/deck-strategie.pdf")]),
 ]
-SUBS = [  # agents secondaires lancés par une session : (clé du parent, type, titre, début, fin)
-    dict(parent="7c1e9a52-velo", type="Explore", title="Chercher les écrans existants", start=6, end=24,
+SUBS = [  # agents secondaires lancés par une session : (clé du parent, type, titre, moments de la boucle)
+    dict(parent="7c1e9a52-velo", type="Explore", title="Chercher les écrans existants", on=[(0, 44), (84, LOOP)],
          acts=[("read", "02_design/ecran-accueil.html"), ("read", "00_sources/benchmark-applis.pdf")]),
 ]
 
@@ -217,11 +220,15 @@ def status_of(s, t):
 
 
 def phase_start(s, t):
-    st = 0
-    for start, _ in s["phases"]:
-        if t >= start:
-            st = start
-    return st
+    """Début de l'état en cours, en secondes de boucle (négatif s'il a commencé à la fin de la boucle d'avant)."""
+    first, last = s["phases"][0], s["phases"][-1]
+    if (len(s["phases"]) == 1 or t < s["phases"][1][0]) and first[1] == last[1]:
+        return last[0] - LOOP
+    return max(start for start, _ in s["phases"] if t >= start)
+
+
+def sub_on(b, t):
+    return any(a <= t < z for a, z in b["on"])
 
 
 def demo_agents():
@@ -229,17 +236,19 @@ def demo_agents():
     out = []
     for s in SESSIONS:
         st = status_of(s, t)
-        since = now - (t - phase_start(s, t)) - (600 if st == "waiting" and phase_start(s, t) == 0 else 0)
+        since = now - (t - phase_start(s, t))
+        if since < T0 and s.get("w"):
+            since = T0 - s["w"] * 60
         last, what = LAST.get(s["key"], (since, ""))
         out.append({"key": s["key"], "parent": None, "project": s["project"], "title": s["title"],
                     "what": what, "last": last, "status": st, "sub": False, "type": "",
                     "since": since, "said": s["said"] if st == "waiting" else "", "turn": since})
     for b in SUBS:
-        if b["start"] <= t < b["end"]:
+        if sub_on(b, t):
             last, what = LAST.get(b["parent"] + ":sub", (now, ""))
             out.append({"key": b["parent"] + ":sub", "parent": b["parent"], "project": next(
                 s["project"] for s in SESSIONS if s["key"] == b["parent"]), "title": b["title"], "what": what,
-                "last": last, "status": "busy", "sub": True, "type": b["type"], "since": now - (t - b["start"]),
+                "last": last, "status": "busy", "sub": True, "type": b["type"], "since": now,
                 "said": "", "turn": 0})
     out.sort(key=lambda a: a["key"])
     return out
@@ -252,7 +261,7 @@ def demo_titles():
 def ticker():
     """Toutes les 0,7 s : les agents qui travaillent agissent, et l'état des agents part vers la page."""
     nxt = {s["key"]: T0 + 0.8 + i * 0.6 for i, s in enumerate(SESSIONS)}
-    nxt.update({b["parent"] + ":sub": T0 + b["start"] + 1 for b in SUBS})
+    nxt.update({b["parent"] + ":sub": T0 + 1.4 for b in SUBS})
     idx = {k: 0 for k in nxt}
     last_agents = None
     while True:
@@ -265,16 +274,16 @@ def ticker():
                 spec = s["acts"][idx[k] % len(s["acts"])]
                 idx[k] += 1
                 new += make(k, None, s["project"], spec, now)
-                nxt[k] = now + rng.uniform(1.6, 3.2)
+                nxt[k] = now + rng.uniform(3.2, 5.6)
         for b in SUBS:
             k = b["parent"] + ":sub"
-            if b["start"] <= t < b["end"] and now >= nxt[k]:
+            if sub_on(b, t) and now >= nxt[k]:
                 proj = next(s["project"] for s in SESSIONS if s["key"] == b["parent"])
                 spec = b["acts"][idx[k] % len(b["acts"])]
                 idx[k] += 1
                 evs = make(k, b["parent"], proj, spec, now)
                 new += evs
-                nxt[k] = now + rng.uniform(1.8, 3.0)
+                nxt[k] = now + rng.uniform(3.4, 5.4)
         if new:
             with LOCK:
                 EVENTS.extend(new)

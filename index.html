@@ -334,13 +334,193 @@ svg.i { width: 15px; height: 15px; flex: none; stroke: currentColor; fill: none;
 }
 @media (max-width: 820px) { .pills { display: none; } .tags, .legend-mix { display: none; } .stage { padding: 12px; } .brand h1 { display: none; } }
 @media (max-height: 700px) { .ag small { display: none; } .eco .sub { display: none; } }
+/* Au téléphone : seulement qui travaille et qui attend */
+@media (max-width: 700px) { .stage { display: block; box-sizing: border-box; width: 100%; min-width: 0; } .eco, .stage > div:empty, .wires { display: none; } .repos { width: auto; height: 100%; box-sizing: border-box; padding-right: 0; } .card { grid-template-columns: minmax(0, 1fr); } .spark { display: none; } }
+
+/* ---------- Le dessin de décembre 2026 : deux colonnes, qui travaille et qui attend ---------- */
+:root { --bg: #f4efe5; --paper: #fffdf9; --sunk: #f7f2e8; --line: #e8e0d1; --grid: #e6decd; --r: 14px; --ask: #fdf3da; --ask-line: #ecd59b; --ask-ink: #7a5710; --lift: 0 1px 2px rgba(70, 52, 24, .05), 0 6px 18px -8px rgba(70, 52, 24, .16); }
+:root[data-theme="dark"] { --bg: #191814; --paper: #24231f; --sunk: #1f1e1a; --line: #38352e; --grid: #2a2821; --ask: #332b19; --ask-line: #5c4a22; --ask-ink: #ecca7d; --lift: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 20px -10px rgba(0, 0, 0, .6); }
+.top { padding: 11px 20px; } .brand h1 { font-size: 16px; } .live { font: 500 12.5px var(--font); }
+#theme { margin-left: auto; } .fam-h b { white-space: nowrap; }
+.stage { padding: 20px; grid-template-columns: clamp(216px, 19vw, 262px) var(--bus, 200px) minmax(0, 1fr); background-size: 16px 16px; }
+.eco { align-self: start; padding: 14px 12px; gap: 9px; border-color: var(--line); box-shadow: var(--lift); background: var(--paper); }
+.claude-h { padding: 0 4px 11px; } .claude-h .ct { font-size: 20px; }
+.fam { gap: 1px; } .fam-h { padding: 3px 6px; font-size: 12.5px; } .fam-h > .i { width: 14px; height: 14px; }
+.fam-h .lv { background: none; padding: 0; color: var(--mute); font: 500 12px var(--font); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .35s; } .fam-h .lv[data-on="true"] { opacity: 1; }
+.chip { height: 27px; padding: 0 9px 0 8px; gap: 9px; border: 1px solid transparent; border-radius: 8px; background: none; font: 500 13px var(--font); }
+.chip:hover { border-color: transparent; background: var(--sunk); } .chip em { font: 500 12px var(--font); }
+.chip .lg { width: 15px; height: 15px; object-fit: contain; flex: none; color: var(--c); } .chip .fd { width: 7px; height: 7px; margin: 0 4px; border-radius: 50%; background: var(--c); flex: none; }
+.chip:not(.rest):not(.idle) { background: color-mix(in srgb, var(--c) 9%, transparent); }
+.chip.rest { color: var(--mute); } .chip.rest .lg, .chip.rest .fd { opacity: .45; } .chip.rest em { opacity: .6; }
+.chip.flash { background: var(--live-soft) !important; box-shadow: inset 0 0 0 1.5px var(--live); }
+.chip.sel { box-shadow: inset 0 0 0 1.5px var(--c); } .chip.forz { box-shadow: none; }
+.chip.idle { height: auto; font-size: 12px; padding: 3px 9px; border: 1px solid var(--line); }
+.idle-list { padding: 4px 4px 6px; } .find { font-size: 13px; margin: 4px 0; }
+.pop { margin: 3px 0 5px; padding: 8px; border: 0; border-radius: 9px; background: var(--sunk); } .pu { font-size: 12.5px; } .pu em { font: 500 12px var(--font); }
+
+.repos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; padding: 0 4px 6px; }
+.repos[data-zoom="1"] { grid-template-rows: minmax(0, 1fr) auto; align-items: stretch; } .repos[data-zoom="1"] > * { grid-column: 1 / -1; }
+.col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.col h2 { display: flex; align-items: center; gap: 9px; height: 26px; margin: 0; font: 650 16px var(--font); letter-spacing: -.015em; }
+.col h2 i { width: 9px; height: 9px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 4px var(--live-soft); } .wait > h2 i { background: var(--wait); box-shadow: 0 0 0 4px var(--wait-soft); }
+.work > h2 i { animation: blink 2.4s ease-in-out infinite; }
+.col h2 b { min-width: 24px; padding: 2px 7px; border-radius: 99px; background: var(--live-soft); font: 650 13px/1.4 var(--font); text-align: center; font-variant-numeric: tabular-nums; } .wait > h2 b { background: var(--wait-soft); }
+.col h2.q { margin-top: 10px; font-size: 13px; color: var(--mute); letter-spacing: 0; }
+.none { margin: 0; padding: 20px; border: 1.5px dashed var(--line); border-radius: var(--r); text-align: center; color: var(--mute); }
+.card, .row { border: 1px solid var(--line) !important; box-shadow: var(--lift); }
+.card:hover, .row:hover { border-color: color-mix(in srgb, var(--rc) 55%, var(--line)) !important; }
+.card { padding: 13px 14px; gap: 9px; } .head { gap: 10px; flex-wrap: nowrap; } .head h3 { flex-shrink: 1; font-size: 15px; }
+.mono { width: 26px; height: 26px; border-radius: 8px; font-size: 12px; letter-spacing: -.01em; } .ghost .mono { width: 23px; height: 23px; border-radius: 7px; font-size: 12px; } .zleg .mono, .ltag .mono { width: 13px; height: 13px; border-radius: 4px; font-size: 0; } .rcol .claude-h .mono { font-size: 13px; } .head .cc { font: 550 12px var(--font); background: none; padding: 0; color: var(--mute); } .cc .i { width: 14px; height: 14px; color: var(--claude); }
+.agents { gap: 5px; } .ag { gap: 1px 10px; padding: 6px 10px; border-radius: 9px; background: var(--sunk); transition: background-color .5s; } .ag.fresh { animation: none; background: var(--live-soft); }
+.ag b { font-weight: 600; font-size: 13.5px; } .ag small { font-size: 12px; } .ag .t { font: 12px var(--font); } .ag .led { width: 7px; height: 7px; box-shadow: none !important; } .ag.sub { margin-left: 18px; }
+.tag { padding: 2px 9px; border: 0; border-radius: 99px; font: 500 12px var(--font); }
+.st-waiting.card { background: var(--ask); border-color: var(--ask-line) !important; }
+.ask p { margin: 0; font: 550 15px/1.4 var(--font); letter-spacing: -.005em; text-wrap: pretty; }
+.ask small { display: flex; gap: 12px; margin-top: 8px; font-size: 12.5px; color: var(--ask-ink); } .ask small b { flex: 1; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row { padding: 8px 14px; box-shadow: none; background: color-mix(in srgb, var(--paper) 60%, transparent); } .row b { font-size: 13.5px; } .row .mono { width: 24px; height: 24px; border-radius: 7px; opacity: .8; } .when { font: 12px var(--font); }
+.port { left: -1px; top: 18px; width: 1px; height: 1px; background: none; box-shadow: none !important; } .port.flash { background: none; } .port::after { content: ""; position: absolute; left: 0; top: -18px; width: 1px; height: 1px; }
+.card:has(> .port.flash) { border-color: var(--live) !important; }
+.track { fill: none; stroke-width: 2; opacity: .36; transition: opacity .2s; } .wire { stroke-linecap: round; }
+.wire.on { stroke-width: 2.4; stroke-dasharray: 14 106; animation: flow 3.6s linear infinite; }
+.wire.pulse { stroke-width: 3px !important; stroke-dasharray: none; }
+@keyframes flow { to { stroke-dashoffset: -120; } }
+.pad { stroke: var(--paper); stroke-width: 1.6; }
+.stage.focusing .track:not(.hl) { opacity: .06; } .track.hl { opacity: .5; }
+.badge, .st { font: 600 12px var(--font); padding: 2px 9px; } .btn { font-size: 12.5px; padding: 6px 11px; }
+.zoom { border: 1px solid var(--line) !important; box-shadow: var(--lift); } .zh { font: 650 12.5px var(--font); letter-spacing: 0; text-transform: none; }
+.root small, .br-now, .br-said, .br-sub, .files button small, .zleg { font-size: 12.5px; } .br-h em, .files em, .gtag em, .ltag em, .loc em, .dirs2 button em { font: 12px var(--font); } .gtag, .ltag, .dirs2 button { font: 500 12.5px var(--font); } .files b { font: 500 13px var(--font); } .files small { font-size: 12px; } .hint, .root small { color: var(--mute); }
+.tip { font-size: 12.5px; border-radius: 10px; } .tip small { font-size: 12px; } .toast { font-size: 13px; }
+.sleep .ghost, .sleep { font-size: 12.5px; }
+@media (max-width: 1000px) { .repos { grid-template-columns: minmax(0, 1fr); } .stage { grid-template-columns: 216px var(--bus, 120px) minmax(0, 1fr); } }
+@media (max-width: 700px) { .stage { padding: 14px; } .brand h1 { display: block !important; } .repos { gap: 26px; padding: 0 0 8px; } .head .cc { display: none; } .ask p { font-size: 15px; } }
+
+/* tablette : les noms d'abord, le rythme s'efface, la colonne Claude garde ses libellés entiers */
+@media (min-width: 701px) and (max-width: 1150px) { .stage { grid-template-columns: 240px var(--bus, 100px) minmax(0, 1fr); } .card .spark { display: none; } .card .ag.sub small { white-space: normal; } .card.st-busy .ag.sub { margin-left: 10px; } .repos .row { gap: 8px; padding-left: 10px; padding-right: 10px; } .repos .row > b { flex: none; } .repos .row .when { font-size: 12px; } }
+/* téléphone : un projet ouvert se lit d'un trait, sans cadre qui défile dans le cadre */
+@media (max-width: 700px) { .repos[data-zoom="1"] { display: block !important; overflow: auto; } .zoom { height: auto !important; min-height: 0; grid-template-rows: auto auto auto; margin-bottom: 16px; } .zoom .zbody { height: auto; min-height: auto; overflow: visible; } .br-h { flex-wrap: wrap; row-gap: 5px; } .br-h b { flex: 1 1 calc(100% - 24px); white-space: normal; } }
+/* sous « Au travail », tout est « à l'instant » : on ne le répète pas, et les gestes se lisent en entier */
+.card .ag.busy .t { display: none; }
+.zleg .wire.on { stroke-dasharray: 9 15; animation: flow-leg 1.2s linear infinite; }
+@keyframes flow-leg { to { stroke-dashoffset: -24; } }
+.use { display: none; } .use i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--sunk); } .use img, .use svg { width: 15px; height: 15px; object-fit: contain; }
+@media (max-width: 700px) { .use { display: flex; gap: 6px; } }
+
+/* ---------- Mouvement : le décor reste, le contenu bouge ---------- */
+.card { align-content: start; }
+/* en format bas aussi, une carte au travail dit de quel sujet il s'agit : même hauteur qu'en attente, donc ni vide ni saut */
+@media (max-height: 700px) { .card .ag small { display: block; } .card .ag small.said { display: -webkit-box; } }
+.wire { transition: opacity .2s, stroke .35s, stroke-width .35s; }
+.chip { transition: background .3s, opacity .3s, border-color .3s, box-shadow .3s, color .3s; }
+.ag .led, .badge { transition: background-color .35s, color .35s, border-color .35s, box-shadow .35s; }
+.spark rect { transition: y .5s, height .5s, fill .5s, opacity .5s; }
+[data-ghost] { position: absolute !important; margin: 0 !important; pointer-events: none; }
+.asleep *, .asleep *::before, .frozen *, .frozen *::before { animation-play-state: paused !important; }
+
+/* ---------- Le grand soin, 24 décembre 2026 : chaque fil finit sur un nom, et tout tient dans la hauteur ---------- */
+/* Les mesures suivent la hauteur de la fenêtre, de 600 à 860 px : la colonne Claude et trois projets au travail y tiennent en entier */
+:root { --row: clamp(22px, 3.35vh, 28px); --pin: clamp(20px, 3.2vh, 27px); --pad: clamp(9px, calc(2.75vh - 7px), 17px); --step: clamp(8px, 1.5vh, 13px); --top: clamp(44px, 6.4vh, 54px); --edge: clamp(14px, 2.3vh, 20px); }
+.live { margin-left: auto; } .pills { display: none; } #theme { margin-left: 0; }
+.top { height: var(--top); padding: 0 20px; } .brand img { width: 26px; height: 26px; }
+.stage { padding: var(--edge) 20px; grid-template-columns: clamp(236px, 19.2vw, 266px) var(--bus, 138px) minmax(0, 1fr); }
+
+/* colonne Claude */
+.eco { align-self: stretch; justify-content: space-between; gap: 4px; padding: calc(var(--pad) - 1px) 11px; }
+.stage:has(.repos[data-zoom="1"]) .eco, .eco:has(.idle-list) { align-self: start; justify-content: flex-start; gap: 8px; }
+.claude-h { padding: 0 4px calc(var(--pad) - 3px); } .claude-h .cl { width: calc(var(--row) + 6px); height: calc(var(--row) + 6px); }
+.fam-h { height: var(--row); padding: 0 4px 0 6px; gap: 6px; } .fam-h b { font-size: 12.5px; } .chip { height: var(--row); gap: 7px; padding-right: 7px; } .chip em { font-size: 12px; } .chip.rest em { opacity: .75; }
+.pop-at { position: relative; z-index: 6; height: 0; } .pop-at .pop { position: absolute; left: 0; right: 0; top: 4px; margin: 0; padding: 6px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); box-shadow: 0 14px 34px -10px rgba(50, 36, 14, .38); }
+.pop-at.up .pop { top: auto; bottom: 4px; } .pop .hint, .pop .btn { margin: 2px 4px 4px; } .pu { min-height: 28px; padding: 0 6px; border-radius: 7px; gap: 9px; } .pu:hover { background: var(--sunk); } .pu > span:not(.mono) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pop .pu .mono { flex: none; width: 20px; height: 20px; border-radius: 6px; font-size: 9.5px; }
+.stage.focusing .fam:has(.pop-at) .pop { opacity: 1; } .stage.focusing .wait .card { opacity: .72; }
+
+/* les projets : au travail, un peu plus large ; ce qui dort tient sur une ligne, en bas */
+.repos { grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: var(--edge) 20px; align-items: stretch; padding: 0; }
+.col { gap: var(--step); } .col h2 { height: 24px; }
+.card { padding: var(--pad) calc(var(--pad) + 1px); gap: calc(var(--pad) - 4px); } .card .head { height: 26px; }
+.card .head { gap: 8px; } .card .head h3 { flex: none; } .head .tags { flex: 0 1 auto; margin-left: 2px; } .card.st-waiting .head h3 { flex: 0 1 auto; } .head .spark, .ask .spark { flex: none; } .head .cc { margin-left: 2px; }
+.plug { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 10px; font-size: 14px; }
+.pins { display: grid; align-content: start; justify-items: start; gap: 3px; }
+.pin { height: var(--pin); max-width: 100%; gap: 7px; padding: 0 9px 0 10px; border: 1px solid color-mix(in srgb, var(--c) 34%, var(--line)); border-radius: 8px; background: color-mix(in srgb, var(--c) 8%, var(--paper)); color: var(--ink); cursor: pointer; transition: background .3s, border-color .3s, opacity .2s; }
+.pin b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 12.5px var(--font); } .pin .lg, .pin .i { width: 14px; height: 14px; object-fit: contain; flex: none; color: var(--c); }
+/* un seul orange à la fois : l'outil, son fil, sa prise. Le reste ne change pas de couleur */
+.card:has(> .port.flash) { border-color: var(--line) !important; } .ag.fresh { background: var(--sunk); }
+.pin.flash { background: var(--live-soft); border-color: var(--live); } .pin:hover { border-color: var(--c); }
+.plug .agents { grid-auto-rows: 1fr; gap: 4px; } .plug .agents:has(.sub) { grid-template-rows: 60px minmax(40px, 1fr); } .plug .ag { align-content: center; grid-template-columns: 8px minmax(0, 1fr); gap: 1px 10px; padding: 3px 11px; border-radius: 10px; }
+.plug .ag b { font-size: 13.5px; white-space: normal; text-wrap: balance; line-height: 1.3; } .plug .ag small { grid-column: 2; line-height: 1.35; } .plug .ag.sub { margin-left: 8px; } @media (max-width: 1340px) { .plug .ag { padding-inline: 9px; column-gap: 8px; } }
+.ag .led { align-self: start; margin-top: 5px; } .ag small .i { width: 13px; height: 13px; margin-right: 5px; color: var(--sub); }
+
+.st-waiting.card { gap: calc(var(--pad) - 5px); } .since { flex: none; padding: 2px 9px; border-radius: 99px; background: color-mix(in srgb, var(--wait) 17%, transparent); color: var(--ask-ink); font: 600 12.5px/1.5 var(--font); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ask p { font-size: 15px; line-height: 1.36; text-wrap: pretty; } @media (max-width: 1340px) { .ask p { font-size: 14.5px; } } .ask small { align-items: center; margin-top: calc(var(--pad) - 5px); } .ask .cc { font: 550 12px var(--font); background: none; padding: 0; color: var(--ask-ink); }
+
+.quiet { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; } .quiet h2 { margin: 0 6px 0 2px; font: 650 13px var(--font); color: var(--mute); white-space: nowrap; }
+.quiet .row { flex: 1 1 auto; height: clamp(34px, 5vh, 42px); padding: 0 12px 0 9px; gap: 9px; border-radius: 11px; } .quiet .row b { flex: none; font-size: 13px; } .when i, .since i { font-style: normal; } @media (max-width: 1340px) { .quiet .when i { display: none; } } .quiet .row .mono { width: 21px; height: 21px; border-radius: 6px; font-size: 9.5px; opacity: 1; }
+
+/* les fils : chacun son couloir, et aux croisements celui du dessus coupe l'autre */
+.gap { fill: none; stroke: var(--bg); stroke-width: 6; transition: opacity .2s; } .track { opacity: 1; stroke-width: 2; stroke: color-mix(in srgb, var(--w, currentColor) 46%, var(--bg)); }
+.track[stroke="var(--mcp)"] { --w: var(--mcp); } .track[stroke="var(--skill)"] { --w: var(--skill); } .track[stroke="var(--sub)"] { --w: var(--sub); } .track[stroke="var(--rule)"] { --w: var(--rule); } .track[stroke="var(--shared)"] { --w: var(--shared); }
+.stage:has(.repos[data-zoom="1"]) .gap { display: none; } .stage.focusing .gap:not(.hl) { opacity: 0; } .stage.focusing .track:not(.hl) { opacity: .16; } .track.hl { opacity: 1; } .stage.focusing .pin:not(.hl) { opacity: .35; }
+.stage.focusing .wire.pulse:not(.hl) { opacity: 0 !important; } .stage.focusing .chip.flash:not(.hl) { background: none !important; box-shadow: none; }
+.wire.on { stroke-width: 2.6; } .wire.pulse { stroke-width: 3px !important; }
+
+/* un projet ouvert */
+.zoom { gap: var(--step); padding: var(--pad) 18px; align-self: start; max-height: 100%; } .repos:has(.br.past) .sleep { flex-wrap: wrap; overflow: visible; } .repos:has(.br.past) .sleep .ghost { flex: none; } .br-said { padding: 10px 14px; border-radius: 10px; background: var(--ask); box-shadow: inset 0 0 0 1px var(--ask-line); font: 600 16px/1.4 var(--font); letter-spacing: -.005em; text-wrap: pretty; }
+.br { gap: 10px; padding: 13px 15px; } .br-now { font-weight: 600; font-size: 14px; } .gtag:not(.pin) { height: 25px; padding: 0 9px; gap: 6px; border-radius: 8px; border-width: 1px; } .gtag .lg { width: 14px; height: 14px; object-fit: contain; flex: none; } .br.st-busy .br-h > em { display: none; } .br-body { grid-template-columns: fit-content(200px) minmax(0, 1fr); gap: 18px; } .gtag:not(.pin) em { font-variant-numeric: tabular-nums; }
+.dirs2 button { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; height: 25px; padding: 0 10px; } .dirs2 button i { position: static; height: 5px; border-radius: 9px; background: color-mix(in srgb, var(--rc) 14%, transparent); } .dirs2 button i b { display: block; height: 100%; border-radius: inherit; background: color-mix(in srgb, var(--rc) 70%, transparent); }
+.br-sub { padding-left: 0; } .br-h .led { margin: 0 4px 0 2px; }
+.br.past::before { display: none; } .br.past .log { padding-top: 0; border: 0; } .branches:not(:has(.br:not(.past)))::before { display: none; } .branches .empty { margin: 0; }
+.log { padding-top: 10px; border-top: 1px solid var(--line); } .log h5 { margin: 0 0 5px; font: 650 12.5px var(--font); color: var(--mute); } .log ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.log li { display: flex; gap: 12px; padding: 3px 0; font-size: 13px; } .log time { flex: none; color: var(--mute); font-variant-numeric: tabular-nums; } .log span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sleep { flex-wrap: nowrap; overflow: hidden; } .sleep > span { white-space: nowrap; margin-right: 4px; } .sleep .ghost { flex: none; height: 34px; padding: 0 12px 0 8px; border: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 70%, transparent); color: var(--ink); white-space: nowrap; }
+@media (max-width: 1360px) { .sleep > span { display: none; } .sleep { gap: 5px; font-size: 12px; } .sleep .ghost { gap: 4px; font-size: 12px; padding: 0 9px 0 6px; } .sleep .ghost:is(.st-busy, .st-waiting) { flex: 0 1 auto; min-width: 0; } .sleep .ghost > span:last-child { overflow: hidden; text-overflow: ellipsis; } } .sleep .ghost .mono { width: 21px; height: 21px; border-radius: 6px; font-size: 9.5px; } .sleep .ghost { position: relative; } .sleep .ghost .dot { position: absolute; left: 21px; top: 4px; z-index: 1; width: 9px; height: 9px; border: 1.5px solid var(--paper); } .sleep .ghost:not(.st-busy):not(.st-waiting) { padding: 0 3px !important; border-color: transparent; background: none; } .sleep .ghost:not(.st-busy):not(.st-waiting) > span:last-child { display: none; }
+@media (max-height: 700px) { .log li:nth-child(n+4), .files li:nth-child(n+5) { display: none; } .zoom .root { padding-block: 5px; } .root-ic { width: 30px; height: 30px; } .branches { padding-top: 10px; } .br { gap: 7px; padding: 9px 14px; } .log { padding-top: 7px; } .log li { padding: 1px 0; } .br::before { top: 18px; } .br-said { font-size: 15px; padding: 7px 12px; } .files button { padding: 2px 6px; } .rcol { padding: 9px 12px; gap: 7px; } }
+
+/* en sombre, le bord se voit */
+:root[data-theme="dark"] { --lift: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 20px -10px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 240, 214, .05); }
+:root[data-theme="dark"] .pop-at .pop { box-shadow: 0 16px 34px -8px rgba(0, 0, 0, .8); }
+
+/* ordinateur étroit : les prises gardent leur icône, le nom reste dans la colonne Claude */
+@media (max-width: 1150px) { .plug { grid-template-columns: auto minmax(0, 1fr); gap: 10px; } .pin { padding: 0 7px; } .pin b { display: none; } .repos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--edge) 14px; } .head .tags, .quiet .when, .since i { display: none; } .since { padding: 2px 7px; font-size: 12px; } .card .head h3 { font-size: 14.5px; } .stage { padding-inline: 14px; } }
+@media (max-width: 900px) { .repos { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; align-items: start; } .stage { grid-template-columns: 236px var(--bus, 92px) minmax(0, 1fr); } .plug { grid-template-columns: 172px minmax(0, 1fr); } .pin b { display: block; } .since i { display: inline; } .brand h1 { display: block; } :root { --pin: 22px; --pad: 10px; --step: 8px; --edge: 14px; --row: 30px; } .plug .ag { padding-inline: 7px; column-gap: 7px; } .plug .ag small { letter-spacing: -.035em; } .quiet { flex-wrap: wrap; gap: 6px; } .quiet h2 { flex-basis: 100%; margin: 0 2px; } .quiet .row { gap: 6px; padding: 0 8px 0 6px; } .quiet .row b { font-size: 12px; } .quiet .spacer { display: none; } .sleep { flex-wrap: wrap; overflow: visible; } .sleep .ghost:is(.st-busy, .st-waiting) { flex: none; } .zoom .head { flex-wrap: nowrap; } .zoom .head .btn { width: 32px; height: 32px; padding: 0; justify-content: center; font-size: 0; } .br-h .st { display: none; } .log li:nth-child(n+4) { display: none; } .ask small { display: none; } .plug .agents:has(.sub) { grid-template-rows: 44px 56px; } }
+@media (max-width: 700px) { .plug { grid-template-columns: minmax(0, 1fr); } .pins { display: none; } .quiet { flex-wrap: wrap; } }
+
+/* ---------- 25 décembre 2026 : à gauche ce qui est à la racine, dans chaque carte ce qui n'est qu'au projet ---------- */
+.claude-h .ct { line-height: 1.1; } .claude-h small { display: block; margin-top: 2px; font: 500 12px/1.2 var(--font); color: var(--mute); white-space: nowrap; }
+.repos { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; row-gap: 10px; }
+.col { position: relative; } .own-h { position: absolute; right: calc(var(--pad) + 1px); top: 0; width: 196px; font: 650 13px/24px var(--font); color: var(--mute); }
+.plug { grid-template-columns: 172px minmax(0, 1fr) 196px; } .plug .agents { margin-right: 14px; }
+.own { display: grid; align-content: start; gap: 3px; padding: 6px; border-radius: 10px; background: color-mix(in srgb, var(--rc) 11%, var(--paper)); }
+.mine { position: relative; display: flex; align-items: center; width: 100%; cursor: pointer; background: var(--paper); } .mine:not(.on) { color: var(--mute); border-color: transparent; background: none; } .mine:not(.on) .i { opacity: .5; }
+.mine.on::before { content: ""; position: absolute; right: calc(100% + 1px); top: 50%; width: 29px; height: 2px; margin-top: -1px; background: linear-gradient(90deg, var(--c) 45%, color-mix(in srgb, var(--c) 40%, var(--paper)) 45%) 0 0 / 14px 2px; animation: own-run 1.1s linear infinite; }
+.mine.flash { background: var(--live-soft); } .mine.flash::before { height: 3px; background: var(--live); animation: none; } @keyframes own-run { to { background-position: -14px 0; } }
+.quiet .badge { font-size: 12px; } .stage.focusing .mine { opacity: 1 !important; }
+@media (max-width: 1150px) { .repos { grid-template-columns: minmax(0, 1fr); } .plug { grid-template-columns: auto minmax(0, 1fr) 196px; } .own-h { width: 196px; } .mine b { display: block; } .mine { padding: 0 9px; } }
+@media (max-width: 900px) { .plug { grid-template-columns: 172px minmax(0, 1fr); } .own-h { display: none; } .plug .agents { margin-right: 0; } .own { grid-column: 1 / -1; display: flex; flex-wrap: wrap; } .mine { width: auto; } .mine.on::before { display: none; } }
+/* écran bas : la place va aux projets au travail */
+/* Tablette tenue droite : comme à 1024 px, la prise ne garde que son icône. Le geste en cours a la place de se lire */
+@media (min-width: 701px) and (max-width: 830px) { .plug { grid-template-columns: auto minmax(0, 1fr); } .pins .pin { padding: 0 7px; } .pins .pin b { display: none; } }
+@media (prefers-reduced-motion: reduce) { .mine::before { animation: none !important; } }
+/* ---------- 30 décembre 2026 : le même dessin avec de vraies données : beaucoup d'agents, de projets, de noms longs ---------- */
+/* les projets au travail défilent entre eux ; ceux qui attendent et ceux au calme restent toujours visibles en bas */
+.col.work { align-self: stretch; min-height: 0; overflow: hidden auto; scrollbar-width: thin; margin: -4px -10px 0; padding: 4px 10px 12px; } .col.work > * { flex: none; } .own-h { right: calc(var(--pad) + 11px); top: 4px; }
+.lg.k { border-radius: 3px; } :root[data-theme="dark"] .lg.k { background: #fff; padding: 1.5px; }
+.card .head h3 { flex: 0 1 auto; } .pin.plus { color: var(--mute); } .pin.plus b { font-weight: 550; }
+.own { grid-template-columns: minmax(0, 1fr); } .own.bare { background: none; } .nil { padding: 3px 9px; color: var(--mute); font-size: 12.5px; }
+.plug .agents { align-content: stretch; } .plug .agents:has(.rest) { grid-template-rows: none; grid-auto-rows: auto; } .plug .ag.rest { align-self: end; background: none; padding-block: 2px; } .plug .ag.rest .led { margin-top: 5px; background: none; border: 2px solid var(--wait); } .plug .ag.rest small { grid-column: 2; }
+.plug .ag { min-width: 0; } .plug .ag b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.sleep { flex-wrap: wrap; overflow: visible; row-gap: 4px; } .quiet { flex-wrap: wrap; } .quiet .row { min-width: 0; max-width: 100%; } .quiet .row b { flex: 0 1 auto; } .ask-tip { position: absolute; inset: 0; border-radius: inherit; }
+.quiet[data-k="w"] { max-height: 30vh; overflow: hidden auto; scrollbar-width: thin; } .quiet.all { max-height: 34vh; overflow: hidden auto; scrollbar-width: thin; }
+.pin.plus i { font-style: normal; } @media (max-width: 1150px) { .pin.plus b { display: block; } .pin.plus i, .pins .nil { display: none; } }
+/* un projet ouvert : les noms longs se coupent dans leur colonne, le détail reste au survol */
+.branches, .br, .files, .log ol { grid-template-columns: minmax(0, 1fr); } .log { min-width: 0; } .btn { white-space: nowrap; flex: none; } .zoom .head .when { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.gtag .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dirs2 button { grid-template-columns: minmax(96px, 40%) minmax(0, 1fr); } .dirs2 button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rcol .ct2 { overflow-wrap: anywhere; }
+.others { flex: none; height: clamp(34px, 5vh, 42px); padding: 0 14px; border-radius: 11px; border: 1px solid var(--line); color: var(--mute); font: 550 13px var(--font); } .others:hover { color: var(--ink); border-color: var(--faint); }
+/* Fenêtre très étroite : les projets seuls, dans toute la largeur */
+@media (max-width: 700px) { .stage { overflow: hidden auto; scrollbar-width: none; } .repos { height: auto !important; grid-template-rows: auto !important; } .plug { grid-template-columns: minmax(0, 1fr) !important; } .plug .agents { grid-template: none !important; grid-auto-rows: auto !important; grid-template-columns: minmax(0, 1fr) !important; } .plug .ag { width: auto !important; max-width: none !important; } .plug .ag b, .plug .ag small { white-space: normal; } }
 </style>
 </head>
 <body>
 <header class="top">
   <div class="brand"><img src="/icon.svg" width="28" height="28" alt="" style="border-radius:7px"><h1>Carte mère</h1></div>
   <span class="live" id="live" role="status"><i></i><span>en direct</span></span>
-  <div class="pills" id="pills"></div>
   <button class="icon-btn" id="theme" title="Mode clair / sombre" aria-label="Changer de thème"></button>
 </header>
 <main class="stage" id="stage">
@@ -412,7 +592,9 @@ function whatOf(e) {
   if (e.tool === "Bash" && (/^[^A-ZÀ-Ý]/.test(w.trim()) || /[=\/$]/.test(first))) return "Terminal · " + (w.trim().split(/[\s;|&]+/)[0].split("/").pop() || "commande");
   return w;
 }
-try { if (localStorage.getItem("maquette-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+try {
+  if ((localStorage.getItem("carte-mere-theme") || localStorage.getItem("maquette-theme")) === "dark") document.documentElement.dataset.theme = "dark";
+} catch (e) {}
 
 /* ---------------- Données ---------------- */
 let PROJECTS = [], EVENTS = [], AGENTS = [], TITLES = {};
@@ -423,7 +605,11 @@ let SEL = null;              // { kind: "repo" | "global", id }
 const showAll = {};
 const flashes = new Map();
 
-const inWin = () => { const t0 = now() - WIN_H * 3600; return EVENTS.filter(e => e.ts >= t0 && !NOISE.has(e.tgt)); };
+let WIN = { at: 0, n: -1, ev: [] };       // gardé une seconde : un rendu lit cette liste une dizaine de fois
+const inWin = () => {
+  if (WIN.n !== EVENTS.length || WIN.src !== EVENTS || now() - WIN.at > 1) { const t0 = now() - WIN_H * 3600; WIN = { at: now(), n: EVENTS.length, src: EVENTS, ev: EVENTS.filter(e => e.ts >= t0 && !NOISE.has(e.tgt)) }; }
+  return WIN.ev;
+};
 const kindOf = e => {
   if (e.tgt && e.cat !== "core") return "eco";
   if (/^(Read|Glob|Grep|LS)$/.test(e.tool)) return "read";
@@ -432,7 +618,11 @@ const kindOf = e => {
   if (/^Web/.test(e.tool)) return "web";
   return null;
 };
-const isGlobal = e => e.tgt && e.cat !== "core" && !e.tgt.startsWith("proj:") && !NOISE.has(e.tgt);
+// ce qui appartient au projet (son skill, son agent) n'est pas à la racine : il se montre dans le projet, jamais dans la colonne Claude
+const ownOf = e => { if (e.hit && e.hit.local && e.hit.project === e.project) return e.hit.local;
+  const id = !e.tgt ? "" : e.tgt.startsWith("skill:") ? e.tgt : e.tgt.startsWith("sub:") ? "agent:" + e.tgt.slice(4) : "";
+  return id && ((STRUCT[e.project] || {}).locals || []).some(l => l.id === id) ? id : null; };
+const isGlobal = e => e.tgt && e.cat !== "core" && !e.tgt.startsWith("proj:") && !NOISE.has(e.tgt) && !ownOf(e);
 
 function aggregate() {
   const ev = inWin(), repos = {}, globs = {}, links = {};
@@ -449,8 +639,8 @@ function aggregate() {
         if (h.file) bf.push({ file: h.file, path: e.path, ts: e.ts, write: /^(Write|Edit|MultiEdit|NotebookEdit)$/.test(e.tool) });
         r.blast = r.blast || {}; r.blast[h.block] = Math.max(r.blast[h.block] || 0, e.ts);
       }
-      if (h.local) r.locals[h.local] = (r.locals[h.local] || 0) + 1;
     }
+    const own = ownOf(e); if (own) { r.locals[own] = (r.locals[own] || 0) + 1; if (liveEv(e)) (r.ownLive || (r.ownLive = {}))[own] = true; }
     if (e.tgt && e.tgt.startsWith("proj:")) { const o = e.tgt.slice(5); if (o !== e.project) { r.touches[o] = (r.touches[o] || 0) + 1; if (liveEv(e)) (r.tlive || (r.tlive = {}))[o] = true; } continue; }
     if (!isGlobal(e)) continue;
     const g = globs[e.tgt] || (globs[e.tgt] = { id: e.tgt, cat: e.cat, label: e.label, count: 0, last: 0 });
@@ -469,6 +659,110 @@ function repoState(name, r) {
   return "sleep";
 }
 
+/* ---------------- Mouvement : rien ne change d'un coup ---------------- */
+// La page ne se redessine plus d'un bloc : on garde les éléments, on ne change que ce qui a changé.
+// Ce qui se déplace glisse, un texte se croise, ce qui arrive ou part s'efface en douceur.
+const EASE_MOVE = "cubic-bezier(.45, 0, .15, 1)", EASE_IN = "cubic-bezier(.22, 1, .36, 1)";
+const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let asleep = false;                          // hors de l'écran, rien ne tourne
+const keyOf = n => n.nodeType === 1 ? n.getAttribute("data-k") : null;
+const sortOf = n => n.nodeType === 1 ? n.nodeName + "." + (n.classList[0] || "") : "#" + n.nodeType;
+function fade(el, from, to, ms, delay = 0) {
+  return el.animate([{ opacity: from }, { opacity: to }], { duration: ms, delay, easing: "ease", fill: from === 0 ? "backwards" : "forwards" });
+}
+// l'ancien texte s'efface, le nouveau arrive à la même place, juste après sa cause
+function say(node, text) {
+  const el = node.parentElement, wait = el.__say || (el.__say = new Map());
+  wait.set(node, text);
+  if (el.__going) return;
+  const put = () => { wait.forEach((t, n) => n.data = t); wait.clear(); if (el.__look) { dress(el, el.__look); el.__look = null; } };
+  if (CALM || asleep || !el.getClientRects().length) return put();
+  el.__going = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, delay: 90, easing: "ease-in", fill: "forwards" });
+  el.__going.onfinish = () => { put(); el.__going.cancel(); el.__going = null;
+    el.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: EASE_IN }); };
+}
+function dress(el, like) {
+  for (const a of [...el.attributes]) if (!like.hasAttribute(a.name)) el.removeAttribute(a.name);
+  for (const a of like.attributes) if (el.getAttribute(a.name) !== a.value) el.setAttribute(a.name, a.value);
+}
+let POOL = new Map();                        // les cartes, où qu'elles soient : elles passent d'une colonne à l'autre sans être refaites
+function morphKids(from, to, born) {
+  const olds = [...from.childNodes].filter(n => !(n.nodeType === 1 && n.hasAttribute("data-ghost")));
+  const keyed = new Map(olds.filter(keyOf).map(n => [keyOf(n), n])), used = new Set();
+  const next = [...to.childNodes].map(n => {
+    const k = keyOf(n), m = k ? keyed.get(k) || POOL.get(k) : olds.find(o => !used.has(o) && !keyOf(o) && sortOf(o) === sortOf(n));
+    if (!m || used.has(m) || m.nodeName !== n.nodeName) { if (n.nodeType === 1) born.push(n); return n; }
+    used.add(m);
+    if (m.nodeType === 3) { if ((m.parentElement.__say?.get(m) ?? m.data) !== n.data) say(m, n.data); }
+    else if (m.nodeType === 1) {
+      const words = e => [...e.childNodes].filter(c => c.nodeType === 3).map(c => c.data).join("");
+      const later = !CALM && m.className !== n.className && words(m).trim() && words(m) !== words(n);
+      if (later) m.__look = n.cloneNode(false); else { m.__look = null; dress(m, n); }
+      morphKids(m, n, born);
+    }
+    return m;
+  });
+  olds.forEach(o => { if (!used.has(o)) o.remove(); });
+  next.forEach((n, i) => { if (from.childNodes[i] !== n) from.insertBefore(n, from.childNodes[i] || null); });
+}
+// un élément qui part reste un instant à sa place, le temps de s'effacer ; il n'est plus visé par les fils ni les clics
+function ghost(el, box, ms) {
+  [el, ...el.querySelectorAll("*")].forEach(x => ["data-k", "data-g", "data-p", "data-port", "data-br", "data-l", "tabindex", "role", "id"].forEach(a => x.removeAttribute(a)));
+  el.setAttribute("data-ghost", ""); el.setAttribute("aria-hidden", "true");
+  box.appendChild(el);
+  fade(el, 1, 0, ms).onfinish = () => el.remove();
+}
+const HOLD = new Map();                      // la hauteur déjà prise par une carte lui reste : rien ne pousse le reste
+function paint(box, html) {
+  const to = box.cloneNode(false); to.innerHTML = html;
+  const still = CALM || asleep || !box.firstElementChild;
+  const where = new Map();
+  if (!still) box.querySelectorAll("[data-k]").forEach(e => where.set(e, e.getBoundingClientRect()));
+  const born = [];
+  POOL = new Map([...box.querySelectorAll('article[data-k^="r:"]')].map(e => [e.dataset.k, e]));
+  morphKids(box, to, born); POOL = new Map();
+  box.querySelectorAll(".card[data-k]").forEach(c => {
+    c.style.minHeight = "";
+    const k = c.dataset.k + c.classList[1], h = Math.max(HOLD.get(k) || 0, c.offsetHeight);
+    HOLD.set(k, h); c.style.minHeight = h + "px";
+  });
+  if (still) return false;
+  let moved = born.length > 0;
+  const boxRect = box.getBoundingClientRect(), gone = [];
+  where.forEach((r, e) => { if (e.__move) { e.__move.cancel(); e.__move = null; } if (!box.contains(e)) gone.push([e, r]); });
+  const delta = new Map();
+  where.forEach((r, e) => { if (box.contains(e)) { const n = e.getBoundingClientRect(); delta.set(e, [r.left - n.left, r.top - n.top]); } });
+  delta.forEach(([x, y], e) => {
+    for (let a = e.parentElement; a && a !== box; a = a.parentElement) if (delta.has(a)) { x -= delta.get(a)[0]; y -= delta.get(a)[1]; break; }
+    if (Math.abs(x) < .5 && Math.abs(y) < .5) return;
+    moved = true;
+    const z = Math.abs(x) > 40 ? 5 : y > 0 ? 3 : 1;      // celui qui change de colonne passe devant, puis celui qui monte
+    e.__move = e.animate([{ transform: `translate(${x}px, ${y}px)`, zIndex: z }, { transform: "translate(0, 0)", zIndex: z }], { duration: Math.abs(x) > 40 ? 760 : 560, easing: EASE_MOVE });
+  });
+  born.filter(e => !born.some(o => o !== e && o.contains(e))).forEach(e => fade(e, 0, 1, 300, e.closest(".card") && !e.matches(".card") ? 90 : 340)); // dans une carte, la suite arrive pendant que l'avant s'efface : jamais de carte vide
+  gone.filter(([e]) => !gone.some(([o]) => o !== e && o.contains(e))).forEach(([e, r]) => {
+    moved = true;
+    Object.assign(e.style, { left: r.left - boxRect.left + box.scrollLeft + "px", top: r.top - boxRect.top + box.scrollTop + "px", width: r.width + "px", minHeight: r.height + "px" });
+    ghost(e, box, 200);
+  });
+  return moved;
+}
+// les fils : ceux qui restent gardent leur trait, les nouveaux s'allument, les autres s'éteignent
+function paintWires(svg, html) {
+  const to = document.createElementNS("http://www.w3.org/2000/svg", "svg"); to.innerHTML = html;
+  const old = [...svg.children].filter(e => !e.hasAttribute("data-ghost")), born = [];
+  morphKids(svg, to, born);
+  if (CALM || asleep || !old.length) return;
+  born.forEach(e => fade(e, 0, +(e.getAttribute("opacity") || 1), 400, 120));
+  old.filter(e => !e.isConnected).forEach(e => ghost(e, svg, 260));
+}
+// tant que les cartes glissent, les fils les suivent
+let until = 0, raf = 0;
+function follow(ms) {
+  until = Math.max(until, performance.now() + ms);
+  if (!raf) raf = requestAnimationFrame(function step(t) { drawWires(); raf = !CALM && t < until ? requestAnimationFrame(step) : 0; });
+}
+
 /* ---------------- Rendu ---------------- */
 let A = null;
 // le rendu remplace la page : on retient l'élément qui a le focus pour le lui rendre
@@ -482,31 +776,45 @@ function render() {
   try { render0(); } finally { if (fk) { const el = document.querySelector(fk); if (el && el !== document.activeElement) el.focus({ preventScroll: true }); } }
 }
 function render0() {
-  A = aggregate();
+  A = aggregate(); reserve();
   if (SEL && SEL.kind === "global" && !A.globs[SEL.id]) SEL = null;
   const es = $("#eco") ? $("#eco").scrollTop : 0;
-  renderPills(); renderEco(); renderRepos();
+  const moved = [renderEco(), renderRepos()].some(Boolean);
   $("#eco").scrollTop = es;
 
   $("#stage").classList.toggle("has-sel", !!SEL);
-  $("#theme").innerHTML = ico(document.documentElement.dataset.theme === "dark" ? "sun" : "moon");
-  requestAnimationFrame(() => { drawWires(); drawNet(); });
+  const th = $("#theme"), icon = document.documentElement.dataset.theme === "dark" ? "sun" : "moon";
+  if (th.dataset.icon !== icon) { th.dataset.icon = icon; th.innerHTML = ico(icon); }
+  follow(moved ? 900 : 0);
 }
 
-function renderPills() {
-  const main = AGENTS.filter(a => !a.sub);
-  const busy = main.filter(a => a.status === "busy").length, wait = main.filter(a => a.status === "waiting").length;
-  $("#pills").innerHTML =
-    `<span class="pill" title="Agents qui travaillent"><i class="d" style="background:var(--live)"></i><b>${busy}</b> au travail</span>` +
-    `<span class="pill" title="Agents qui attendent ta réponse"><i class="d" style="background:var(--wait)"></i><b>${wait}</b> t'attend${wait > 1 ? "ent" : ""}</span>` +
-    ``;
-}
-
+let ORDER = [];              // l'ordre des éléments dans la colonne Claude : les cartes les rangent pareil, les fils se croisent moins
 let INV = { skills: [], mcp: [], agents: [], repos: {} };
 const open_ = {};   // sections dépliées
 const FILTER = {};  // recherche dans l'inventaire déplié
+// les vrais logos (dossier logos/) ; « k » : logo noir, posé sur une pastille claire en mode sombre. Un outil sans logo garde l'icône de prise
+const LOGO = { Chrome: "chrome.svg", Figma: "figma.webp", "Google Drive": "drive.svg", "Google Docs": "docs.svg", Notion: "notion.webp k", Canva: "canva.png", Linear: "linear.png k", Miro: "miro.png", GitHub: "github.png k", Vercel: "vercel.png k", ElevenLabs: "elevenlabs.svg k" };
+const GLOBE = '<svg class="i lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';
+const logo = n => { const [f, k] = (LOGO[n] || "").split(" "); return f ? `<img class="lg${k ? " k" : ""}" src="/logos/${f}" alt="">` : n === "Navigateur" ? GLOBE : ico("mcp", "lg"); };
+// Ce qui est épinglé dans la colonne Claude : tout ce qui sert en ce moment, puis ce qui a le plus servi en 24 h, tant qu'il
+// reste de la place. S'il y a beaucoup à montrer, les lignes se resserrent avant que la colonne ne défile.
+const PIN_MAX = 14;
+let PIN = new Set();
+const rowMax = () => innerWidth <= 900 ? 30 : Math.min(28, Math.max(22, innerHeight * .0335));
+function pinned() {
+  const on = new Set(Object.values(A.links).filter(l => l.live).map(l => l.g)), stage = $("#stage"), all = Object.values(A.globs);
+  const fams = 4 + (all.some(g => g.cat === "shared") ? 1 : 0), high = stage.clientHeight - 2 * parseFloat(getComputedStyle(stage).paddingTop) - 78 - fams * 6;
+  const room = Math.min(PIN_MAX, Math.floor(high / (rowMax() + 1)) - fams);
+  const rest = all.filter(g => !on.has(g.id)).sort((a, b) => b.count - a.count || (a.id < b.id ? -1 : 1));
+  // chaque famille garde au moins un nom si elle a servi, puis les plus utilisés prennent la place qui reste
+  const first = FAM_ORDER.filter(f => ![...on].some(id => A.globs[id].cat === f)).map(f => rest.find(g => g.cat === f)).filter(Boolean);
+  [...new Set([...first, ...rest])].slice(0, Math.max(0, room - on.size)).forEach(g => on.add(g.id));
+  const row = Math.max(20, Math.floor(high / (on.size + fams)) - 1);
+  if (row < rowMax()) $("#eco").style.setProperty("--row", row + "px"); else $("#eco").style.removeProperty("--row");
+  return on;
+}
 function renderEco() {
-  let fz = null;
+  let fz = null; ORDER = []; PIN = pinned();
   if (SEL && SEL.kind === "repo") {
     fz = {};
     for (const a of agentsToday(SEL.id)) for (const [id, v] of Object.entries(a.globs)) {
@@ -516,39 +824,40 @@ function renderEco() {
   }
   const liveG = id => Object.values(A.links).some(l => l.g === id && l.live);
   // dans un repo ouvert, on n'épingle que ce que ses conversations ont utilisé (et qui est relié par un fil)
-  const live = id => { const g = A.globs[id]; return g && (fz ? fz[id] : liveG(id)) ? g : null; };
+  const live = id => { const g = A.globs[id]; return g && (fz ? fz[id] : PIN.has(id)) ? g : null; };
+  const on = id => fz ? !!fz[id] : liveG(id);
   const chip = (id, name, f) => {
     const g = live(id), sel = SEL && SEL.id === id ? " sel" : "";
     const loc = fileOf(id, name), hint = loc ? " · clic = ouvrir le fichier" : f === "mcp" ? " · géré dans les réglages de Claude" : f === "sub" ? " · intégré à Claude, pas de fichier" : "";
-    if (!g) return loc ? `<button class="chip idle" data-locate="${esc(loc)}" data-tip="${esc(name)}|${FAM[f].one} · pas en service en ce moment${hint}"><span>${esc(name)}</span></button>`
-                       : `<span class="chip idle" data-tip="${esc(name)}|${FAM[f].one} · pas en service en ce moment${hint}"><span>${esc(name)}</span></span>`;
+    if (!g) return loc ? `<button data-k="c:${esc(id)}" class="chip idle" data-locate="${esc(loc)}" data-tip="${esc(name)}|${FAM[f].one} · pas en service en ce moment${hint}"><span>${esc(name)}</span></button>`
+                       : `<span data-k="c:${esc(id)}" class="chip idle" data-tip="${esc(name)}|${FAM[f].one} · pas en service en ce moment${hint}"><span>${esc(name)}</span></span>`;
     const z = fz && fz[id], hot = z ? z.live : liveG(id), cnt = z ? z.count : g.count;
-    return `<button class="chip${isFlashing(id) ? " flash" : ""}${sel}${z ? " forz" : ""}" data-g="${esc(id)}"${loc ? ` data-locate="${esc(loc)}"` : ""} data-tip="${esc(name)}|${FAM[f].one} · ${cnt} appel${cnt > 1 ? "s" : ""}${z ? " dans " + esc(label(SEL.id)) + " (24 h)" : ""} · dernier il y a ${ago(z ? z.last : g.last)}${hint}">${hot ? `<i class="now"></i>` : ""}<span>${esc(name)}</span><em>${cnt}</em></button>`;
+    return `<button data-k="c:${esc(id)}" class="chip${isFlashing(id) ? " flash" : ""}${on(id) ? "" : " rest"}${sel}${z ? " forz" : ""}" data-g="${esc(id)}"${loc ? ` data-locate="${esc(loc)}"` : ""} data-tip="${esc(name)}|${FAM[f].one} · ${cnt} appel${cnt > 1 ? "s" : ""}${z ? " dans " + esc(label(SEL.id)) + " (24 h)" : ""} · dernier il y a ${ago(z ? z.last : g.last)}${hint}">${f === "mcp" ? logo(name) : `<i class="fd"></i>`}<span>${esc(name)}</span><em>${cnt}×</em></button>`;
   };
   const group = (key, f, title, items, icon) => {
-    const lv = items.filter(x => live(x.id)), rest = items.filter(x => !live(x.id));
+    const lv = items.filter(x => live(x.id)), hotN = lv.filter(x => on(x.id)).length, rest = items.filter(x => !live(x.id));
     const isOpen = open_[key];
-    let h = `<div class="fam" style="--c:var(${FAM[f].v});--ct:var(${FAM[f].v}-t)"><button class="fam-h" data-sec="${esc(key)}" aria-expanded="${!!isOpen}">${ico(icon || f)}<b>${esc(title)}</b>${lv.length ? `<span class="lv">${lv.length} ${fz ? "ici" : "en service"}</span>` : ""}<span class="n">${items.length}</span><span class="car" aria-hidden="true">${isOpen ? "−" : "+"}</span></button>`;
-    h += lv.map(x => chip(x.id, x.name, f)).join("");     // épinglés : toujours visibles, toujours reliés
+    let h = `<div data-k="f:${esc(key)}" class="fam" style="--c:var(${FAM[f].v});--ct:var(${FAM[f].v}-t)"><button class="fam-h" data-sec="${esc(key)}" aria-expanded="${!!isOpen}">${ico(icon || f)}<b>${esc(title)}</b><span class="lv" data-on="${hotN > 0}">${hotN} ${fz ? "ici" : "actif" + (hotN > 1 ? "s" : "")}</span><span class="car" aria-hidden="true">${isOpen ? "−" : "+"}</span></button>`;
+    // épinglés : toujours visibles, toujours reliés. Le détail d'un élément se pose par-dessus les suivants : rien n'est poussé, aucun fil ne disparaît
+    ORDER.push(...lv.map(x => x.id));
+    h += lv.map(x => { const up = !["mcp", "skill"].includes(f), pop = SEL && SEL.kind === "global" && SEL.id === x.id ? popover(A.globs[x.id], up) : ""; return up ? pop + chip(x.id, x.name, f) : chip(x.id, x.name, f) + pop; }).join("");
     if (isOpen) {
       const q = (FILTER[key] || "").toLowerCase(), shown = rest.filter(x => !q || x.name.toLowerCase().includes(q));
       h += `${rest.length > 12 ? `<input class="find" data-find="${esc(key)}" placeholder="Chercher dans ${rest.length}…" value="${esc(FILTER[key] || "")}" aria-label="Chercher dans ${esc(title)}">` : ""}<div class="idle-list">${shown.map(x => chip(x.id, x.name, f)).join("") || `<span class="hint">Aucun résultat.</span>`}</div>`;
     }
-    const sg = SEL && SEL.kind === "global" && items.some(x => x.id === SEL.id) && A.globs[SEL.id] ? A.globs[SEL.id] : null;
-    if (sg) h += popover(sg);
     return h + `</div>`;
   };
   const mcp = [...new Set([...INV.mcp.filter(m => !/^(Terminal|Tâches planifiées|Registre MCP)$/.test(m)), ...Object.values(A.globs).filter(g => g.cat === "mcp").map(g => g.label)])].sort();
   const skills = [...new Set([...INV.skills, ...Object.values(A.globs).filter(g => g.cat === "skill").map(g => g.label)])].sort();
   const subs = [...new Set([...INV.agents, ...Object.values(A.globs).filter(g => g.cat === "sub").map(g => g.label)])];
   const shared = Object.values(A.globs).filter(g => g.cat === "shared");
-  let h = `<div class="claude-h"><span class="cl">${ico("claude")}</span><div><h2 class="ct">Claude</h2></div></div>`;
+  let h = `<div class="claude-h"><span class="cl">${ico("claude")}</span><div><h2 class="ct">Claude</h2><small>Commun à tous mes projets</small></div></div>`;
   h += group("mcp", "mcp", "Tools", mcp.map(n => ({ id: "mcp:" + n, name: n })));
   h += group("skill", "skill", "Skills", skills.map(n => ({ id: "skill:" + n, name: n })));
   h += group("sub", "sub", "Agents", subs.map(n => ({ id: "sub:" + n, name: n })));
   h += group("rule", "rule", "Règles & mémoire", [{ id: "rule:claude", name: "CLAUDE.md global" }, { id: "rule:memory", name: "Mémoire" }]);
   if (shared.length) h += group("shared", "shared", "Dossiers partagés", shared.map(g => ({ id: g.id, name: g.label })));
-  $("#eco").innerHTML = h;
+  return paint($("#eco"), h);
 }
 // fichier à ouvrir pour un élément de la colonne Claude (null si intégré à Claude : tools, agents de base)
 function fileOf(id, name) {
@@ -559,34 +868,36 @@ function fileOf(id, name) {
   if (cat === "shared") return "shared||" + name;
   return null;
 }
-const BUILTIN = new Set(["general-purpose", "Explore", "Plan", "claude-code-guide", "statusline-setup", "output-style-setup"]);
-function popover(sg) {
+const BUILTIN = new Set(["general-purpose", "Explore", "Plan", "claude-code-guide", "statusline-setup", "output-style-setup", "claude", "fork", "web-fetch"]);
+function popover(sg, up) {
   const users = Object.values(A.links).filter(l => l.g === sg.id).sort((a, b) => b.count - a.count);
   const kind = sg.cat === "skill" ? "skill" : sg.cat === "sub" ? "agent" : sg.id === "rule:memory" ? "memory" : sg.id === "rule:claude" ? "rules" : null;
-  return `<div class="pop">${users.map(u => `<button class="pu" data-p="${esc(u.p)}">${ico("repo")}<span>${esc(label(u.p))}</span><em>${u.count}</em></button>`).join("")}
-    ${kind === "agent" && BUILTIN.has(sg.label) ? `<span class="hint">Agent intégré à Claude : pas de fichier à ouvrir</span>` : kind ? `<button class="btn" data-locate="${kind}|${esc(users[0]?.p || "")}|${esc(sg.label)}">${ico("file")}${kind === "skill" ? "Ouvrir SKILL.md" : "Ouvrir le fichier"}</button>` : `<span class="hint">Tool géré dans les réglages de Claude</span>`}</div>`;
+  return `<div data-k="pop:${esc(sg.id)}" class="pop-at${up ? " up" : ""}"><div class="pop">${users.map(u => `<button class="pu" data-p="${esc(u.p)}">${mono(u.p)}<span>${esc(label(u.p))}</span><em>${u.count}×</em></button>`).join("")}
+    ${kind === "agent" && BUILTIN.has(sg.label) ? `<span class="hint">Agent intégré à Claude : pas de fichier à ouvrir</span>` : kind ? `<button class="btn" data-locate="${kind}|${esc(users[0]?.p || "")}|${esc(sg.label)}">${ico("file")}${kind === "skill" ? "Ouvrir SKILL.md" : "Ouvrir le fichier"}</button>` : `<span class="hint">Tool géré dans les réglages de Claude</span>`}</div></div>`;
 }
 function spark(r, w = 96, hgt = 18) {
-  const bins = 36, span = 3 * 3600, t0 = now() - span, c = new Array(bins).fill(0);
+  const bins = 18, span = 3 * 3600, t0 = now() - span, c = new Array(bins).fill(0);
   (r ? r.ts : []).forEach(t => { if (t >= t0) c[Math.min(bins - 1, Math.floor((t - t0) / span * bins))]++; });
   const max = Math.max(1, ...c), bw = w / bins;
-  return `<svg class="spark" width="${w}" height="${hgt}" data-tip="Rythme des 3 dernières heures|une barre = 5 minutes">` + c.map((v, i) => {
-    const bh = v ? 3 + Math.sqrt(v / max) * (hgt - 3) : 1.5;
-    const hot = i >= bins - 3 && v;
-    return `<rect x="${(i * bw).toFixed(1)}" y="${(hgt - bh).toFixed(1)}" width="${(bw - 1).toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="${hot ? "var(--live)" : v ? "var(--mute)" : "var(--line)"}" opacity="${v && !hot ? .6 : 1}"/>`;
+  return `<svg class="spark" width="${w}" height="${hgt}" data-tip="Rythme des 3 dernières heures|une barre = 10 minutes">` + c.map((v, i) => {
+    const bh = v ? 4 + Math.sqrt(v / max) * (hgt - 4) : 2;
+    const hot = i >= bins - 1 && v;
+    return `<rect x="${(i * bw).toFixed(1)}" y="${(hgt - bh).toFixed(1)}" width="${(bw - 1.2).toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="${hot ? "var(--live)" : v ? "var(--mute)" : "var(--line)"}" opacity="${v && !hot ? .6 : 1}"/>`;
   }).join("") + `</svg>`;
 }
 const RANK = { busy: 0, waiting: 1, idle: 2 };
 function agentsOf(name) { return AGENTS.filter(a => a.project === name).sort((a, b) => (a.sub - b.sub) || (RANK[a.status] - RANK[b.status])); }
-const MCP_VERB = { browser_batch: "navigue sur une page", navigate: "ouvre une page", computer: "agit dans la page", javascript_tool: "inspecte la page", read_page: "lit une page", get_page_text: "lit une page", find: "cherche dans la page", screenshot: "regarde la page", preview_start: "ouvre un aperçu", use_figma: "travaille dans Figma", get_screenshot: "regarde une maquette", get_design_context: "lit une maquette", create_session: "ouvre un fichier Figma" };
+const MCP_VERB = { create_draft: "prépare un brouillon", "generate-design": "crée un visuel", list_events: "lit l'agenda", fetch: "ouvre un document", search: "cherche un document", get_variable_defs: "lit les couleurs", browser_batch: "navigue sur une page", navigate: "ouvre une page", computer: "agit dans la page", javascript_tool: "inspecte la page", read_page: "lit une page", get_page_text: "lit une page", find: "cherche dans la page", screenshot: "regarde la page", preview_start: "ouvre un aperçu", use_figma: "travaille dans Figma", get_screenshot: "regarde une maquette", get_design_context: "lit une maquette", create_session: "ouvre un fichier Figma" };
+const CMD_VERB = [[/^(cat|sed|head|tail|less|ls|wc|awk|jq|stat|file|diff)$/, "lit des fichiers"], [/^(grep|rg|find|fd|mdfind)$/, "cherche dans les fichiers"], [/^(python3?|node|npx|npm|pnpm|yarn|bun|sh|bash|zsh|make)$/, "lance un script"],
+  [/^git$/, "enregistre avec git"], [/^gh$/, "travaille sur GitHub"], [/^(curl|wget)$/, "interroge une adresse"], [/^(cp|mv|rm|mkdir|touch|chmod|ln|zip|unzip|tar|rsync)$/, "range des fichiers"], [/^(sips|magick|convert|cwebp|ffmpeg|ffprobe)$/, "prépare une image ou une vidéo"], [/^agent-browser$/, "regarde une page"]];
 function plain(w) {
   w = String(w || "");
-  if (/^Terminal · /.test(w)) return "commande : " + w.slice(11);
-  let m = w.match(/^([^·]+) · ([a-z_]+)$/);                         // « Navigateur · browser_batch »
+  if (/^Terminal · /.test(w)) { const c = w.slice(11), v = CMD_VERB.find(([re]) => re.test(c)); return v ? v[1] : "commande : " + c; }
+  let m = w.match(/^Skill · (.+)$/); if (m) return "utilise le skill " + m[1];
+  m = w.match(/^([^·]+) · ([a-z_-]+)$/);                         // « Navigateur · browser_batch »
   if (m) { const v = MCP_VERB[m[2]] || m[2].replace(/_/g, " "); return v.toLowerCase().includes(m[1].trim().toLowerCase()) ? v : `${m[1].trim()} : ${v}`; }
   m = w.match(/^Terminal · (.+)$/); if (m) return "commande : " + m[1];
   m = w.match(/^Web · (.+)$/); if (m) return "cherche sur le web : " + m[1];
-  m = w.match(/^Skill · (.+)$/); if (m) return "utilise le skill " + m[1];
   m = w.match(/^(?:Sous-agent|Agent) · (.+)$/); if (m) return "lance un agent : " + m[1];
   m = w.match(/^Lit (.+)$/); if (m) return "lit " + m[1];
   m = w.match(/^Écrit (.+)$/); if (m) return "écrit " + m[1];
@@ -602,12 +913,15 @@ function oneAgent(a) {
   // en attente, le titre de la session dit de quoi il s'agit ; au travail, l'action en cours
   const what = waiting ? a.title : (a.what || "réfléchit…");
   const t = waiting ? "t'attend depuis " + ago(a.since || a.last) : ago(a.last);
-  const sub = waiting ? (a.said ? "« " + a.said + " »" : "attend ta réponse") : (a.sub ? "agent · " : "") + a.title;
-  return `<li class="ag ${a.status}${a.sub ? " sub" : ""}${!waiting && now() - a.last < 3 ? " fresh" : ""}" data-tip="${esc(a.title)}|${esc(waiting ? (a.said || "attend ta réponse") : a.what || "")}"><i class="led"></i><b>${esc(what)}</b><span class="t">${esc(t)}</span><small class="${waiting ? "said" : ""}">${esc(sub)}</small></li>`;
+  const sub = waiting ? (a.said ? "« " + a.said + " »" : "attend ta réponse") : a.title;
+  return `<li data-k="a:${esc(a.key)}" class="ag ${a.status}${a.sub ? " sub" : ""}${!waiting && now() - a.last < 1.3 ? " fresh" : ""}" data-tip="${esc(a.title)}|${esc(waiting ? (a.said || "attend ta réponse") : a.what || "")}"><i class="led"></i><b>${esc(what)}</b><span class="t">${esc(t)}</span><small class="${waiting ? "said" : ""}">${a.sub && !waiting ? ico("sub") : ""}${esc(sub)}</small></li>`;
 }
+// ceux qui travaillent d'abord ; les autres tiennent sur une ligne, qui dit combien t'attendent
 function agentLines(name, max = 3) {
-  const ags = agentsOf(name);
-  return ags.slice(0, max).map(oneAgent).join("") + (ags.length > max ? `<li class="ag"><i></i><small style="margin:0">+ ${ags.length - max} autre${ags.length - max > 1 ? "s" : ""}</small></li>` : "");
+  const ags = agentsOf(name), busy = ags.filter(a => a.status === "busy"), wait = ags.filter(a => !a.sub && a.status === "waiting");
+  const shown = busy.slice(0, max), more = busy.length - shown.length;
+  const rest = [more ? `+ ${more} autre${more > 1 ? "s" : ""} au travail` : "", wait.length ? `${wait.length} t'attend${wait.length > 1 ? "ent" : ""}` : ""].filter(Boolean);
+  return shown.map(oneAgent).join("") + (rest.length ? `<li data-k="a:rest" class="ag rest" data-tip="${esc(rest.join(" · "))}|${esc((wait.length ? wait : busy.slice(max)).map(a => a.title).join(" · "))}">${wait.length ? `<i class="led"></i>` : "<i></i>"}<small>${rest.join(" · ")}</small></li>` : "");
 }
 const BADGE = { busy: "travaille", waiting: "t'attend", recent: "actif il y a peu" };
 
@@ -615,65 +929,94 @@ const REPO_PAL = ["#2a9d8f", "#d0537a", "#9c6b3c", "#1f9fbf", "#64748b", "#b4530
 function repoColor(n) { if (n === HIDDEN) return "#8a877d"; const i = PROJECTS.indexOf(n); return REPO_PAL[(i < 0 ? 0 : i) % REPO_PAL.length]; }
 function mono(n) {
   const w = label(n).split(/\s+/).filter(x => x.length > 1 && !/^(x|et|de|du)$/i.test(x));
-  const t = (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || "?").slice(0, 2)).toUpperCase();
+  // un dossier nommé avec des tirets prend son premier et son dernier mot : deux projets ne portent plus les mêmes initiales
+  const k = w.length === 1 ? w[0].split("-").filter(x => /^[^\d]/.test(x)) : [];
+  const t = (w.length > 1 ? w[0][0] + w[1][0] : k.length > 1 ? k[0][0] + k.at(-1)[0] : (w[0] || "?").slice(0, 2)).toUpperCase();
   return `<span class="mono" style="--rc:${repoColor(n)}" aria-hidden="true">${esc(t)}</span>`;
 }
-function claudeCount(n, r) {
-  const g = new Set(Object.values(A.links).filter(l => l.p === n).map(l => l.g));
-  const loc = r ? Object.keys(r.locals || {}).length : 0;
-  const tot = g.size + loc;
-  return tot ? `<span class="cc" data-tip="${tot} élément${tot > 1 ? "s" : ""} de Claude utilisé${tot > 1 ? "s" : ""} (24 h)|${g.size} tool${g.size > 1 ? "s" : ""}, skill${g.size > 1 ? "s" : ""} ou agent${g.size > 1 ? "s" : ""} global${g.size > 1 ? "aux" : ""} · ${loc} élément${loc > 1 ? "s" : ""} du repo">${ico("claude")}${tot}</span>` : "";
+function claudeCount(n) {
+  const g = new Set(), loc = new Set();
+  for (const e of inWin()) if (e.project === n && (!OPEN || OPEN.has(e.parent || e.agent))) { if (isGlobal(e)) g.add(e.tgt); else { const o = ownOf(e); if (o) loc.add(o); } }
+  const tot = g.size + loc.size;
+  return tot ? `<span class="cc" data-tip="${tot} élément${tot > 1 ? "s" : ""} de Claude utilisé${tot > 1 ? "s" : ""} (24 h)|${g.size} tool${g.size > 1 ? "s" : ""}, skill${g.size > 1 ? "s" : ""} ou agent${g.size > 1 ? "s" : ""} glob${g.size > 1 ? "aux" : "al"} · ${loc.size} élément${loc.size > 1 ? "s" : ""} du projet">${ico("claude")}${tot}</span>` : "";
 }
+// au téléphone, la colonne Claude ne tient pas : chaque carte au travail montre elle-même les outils dont elle se sert
+const inUse = n => `<span class="use" aria-hidden="true">${Object.values(A.links).filter(l => l.p === n && l.live && A.globs[l.g].cat === "mcp").slice(0, 3).map(l => `<i data-k="u:${esc(l.g)}">${logo(A.globs[l.g].label)}</i>`).join("")}</span>`;
 function renderRepos() {
   const names = PROJECTS.filter(n => n !== HIDDEN).concat([HIDDEN]);
   const st = {}; names.forEach(n => st[n] = repoState(n, A.repos[n]));
   const pick = s => names.filter(n => st[n] === s && !(n === HIDDEN && s === "sleep")).sort((a, b) => a.localeCompare(b));
-  const notH = l => l.filter(n => n !== HIDDEN);
-  const big = notH([...pick("busy"), ...pick("waiting"), ...pick("recent")]);
-  const calm = [...notH(pick("calm")), ...(st[HIDDEN] !== "sleep" ? [HIDDEN] : [])], sleep = pick("sleep");
+  const sleep = pick("sleep");
   const selP = SEL && SEL.kind === "repo" ? SEL.id : null;
-  if (selP) { $("#repos").innerHTML = zoomView(selP, names, st); return; }
-  let h = `<h2 class="ph">${ico("repo")}Repos<span class="win">maintenant</span></h2>`;
-  h += big.map(n => {
-    const r = A.repos[n] || { calls: 0, last: 0, mix: {}, locals: {}, touches: {}, ts: [] };
-    const used = ((STRUCT[n] || {}).locals || []).filter(l => r.locals[l.id]);
-    const col = k => k === "skill" ? "--skill" : k === "agent" ? "--sub" : "--rule";
-    const tags = used.map(l => `<span class="tag" style="--c:var(${col(l.kind)})">${esc(l.kind === "rules" ? "CLAUDE.md" : l.label)}</span>`).join("")
-      + Object.keys(r.touches).map(o => `<span class="tag" style="--c:var(--shared)" data-tip="Touche aussi ${esc(o)}|${r.touches[o]} fichier${r.touches[o] > 1 ? "s" : ""} lus ou écrits dans ce repo">→ ${esc(o)}</span>`).join("");
-    return `<article class="card st-${st[n]}${selP === n ? " sel" : ""}" data-p="${esc(n)}" tabindex="0" role="button" aria-label="Ouvrir ${esc(label(n))}" style="--rc:${repoColor(n)}">
-      <i class="port${isFlashing("port:" + n) ? " flash" : ""}" data-port="${esc(n)}"></i>
-      <div class="head">${mono(n)}<h3>${esc(label(n))}</h3>${claudeCount(n, r)}<span class="badge ${st[n]}"><i class="d"></i>${BADGE[st[n]]}</span><span class="spacer"></span>${spark(r)}</div>
-      <ul class="agents">${agentLines(n)}</ul>
-      
-      ${tags ? `<div class="tags">${tags}</div>` : ""}
-    </article>`;
-  }).join("");
-  h += calm.map(n => {
-    const r = A.repos[n];
-    return `<article class="row${selP === n ? " sel" : ""}" data-p="${esc(n)}" tabindex="0" role="button" aria-label="Ouvrir ${esc(label(n))}" style="--rc:${repoColor(n)}"><i class="port${isFlashing("port:" + n) ? " flash" : ""}" data-port="${esc(n)}"></i>
-      ${mono(n)}<b>${esc(label(n))}</b>${claudeCount(n, r)}${["busy", "waiting"].includes(st[n]) ? `<span class="badge ${st[n]}"><i class="d"></i>${BADGE[st[n]]}</span>` : `<span class="when">en pause depuis ${ago(r ? r.last : 0)}</span>`}<span class="spacer"></span>${spark(r, 64, 14)}</article>`;
-  }).join("");
-  if (sleep.length) h += `<div class="sleep"><span>Rien depuis 24 h</span>${sleep.map(n => `<button class="ghost" data-p="${esc(n)}">${mono(n)}${esc(label(n))}</button>`).join("")}</div>`;
-  $("#repos").innerHTML = h;
+  if (($("#repos").dataset.zoom === "1") !== !!selP) $("#repos").scrollTop = 0;   // ouvrir ou fermer un projet ramène en haut
+  $("#repos").dataset.zoom = selP ? "1" : "0";
+  if (selP) return paint($("#repos"), zoomView(selP, names, st));
+  const R0 = { calls: 0, last: 0, mix: {}, locals: {}, touches: {}, ts: [] };
+  const head = (n, r, tags = "") => `<div class="head">${mono(n)}<h3>${esc(label(n))}</h3>${tags}<span class="spacer"></span>${inUse(n)}${claudeCount(n)}${spark(r, 50, 16)}</div>`;
+  // les prises d'une carte au travail : tout ce que son agent utilise, dans l'ordre de la colonne Claude. Chaque fil finit sur un nom
+  // trop d'éléments pour la hauteur : les plus utilisés gardent leur nom, les autres partagent une prise « + 5 autres » où leurs fils arrivent
+  // la hauteur se partage entre les projets au travail : un projet qui en demande peu laisse sa place aux autres
+  // (mêmes mesures que les variables --pin, --pad, --step et --edge du style)
+  const OWN_MAX = 5, busyN = pick("busy"), vh = innerHeight / 100, mid = (a, v, b) => Math.min(b, Math.max(a, v)), pad = mid(9, 2.75 * vh - 7, 17), step = mid(8, 1.5 * vh, 13);
+  const low = innerHeight <= 700, foot = ((pick("waiting").length ? 1 : 0) + 1) * (mid(34, 5 * vh, 42) + 10);
+  const lines = Math.floor(($("#stage").clientHeight - 2 * mid(14, 2.3 * vh, 20) - 24 - step - foot - busyN.length * (3 * pad + 22 + step)) / (mid(20, 3.2 * vh, 27) + 3));
+  const need = busyN.map(n => Math.max(Object.values(A.links).filter(l => l.p === n && l.live).length, Math.min(OWN_MAX, ((STRUCT[n] || {}).locals || []).length), 2 * Math.min(3, agentsOf(n).filter(a => a.status === "busy").length)));
+  let slots = 12; while (slots > 3 && need.reduce((t, k) => t + Math.min(k, slots), 0) > lines) slots--;
+  const pins = n => { const all = Object.values(A.links).filter(l => l.p === n && l.live), keep = all.length > slots ? new Set([...all].sort((a, b) => b.count - a.count || (a.g < b.g ? -1 : 1)).slice(0, slots - 1)) : new Set(all), rest = all.filter(l => !keep.has(l));
+    return pinList([...keep], n) + (rest.length ? `<span data-k="p:+" class="gtag pin plus${rest.some(l => isFlashing("w:" + n + "|" + l.g)) ? " flash" : ""}" data-rest="${esc(n)}" data-tip="${rest.length} autre${rest.length > 1 ? "s" : ""} en service|${esc(rest.map(l => A.globs[l.g].label).join(", "))}" style="--c:var(--faint-t)"><b>+ ${rest.length}<i> autre${rest.length > 1 ? "s" : ""}</i></b></span>` : `${all.length ? "" : `<span class="nil">rien de Claude</span>`}`); };
+  const pinList = (list, n) => list.sort((a, b) => ORDER.indexOf(a.g) - ORDER.indexOf(b.g)).map(l => { const g = A.globs[l.g];
+    return `<span data-k="p:${esc(l.g)}" class="gtag pin${isFlashing("w:" + n + "|" + l.g) ? " flash" : ""}" data-g="${esc(l.g)}" data-w="${esc(n + "|" + l.g)}" data-tip="${esc(g.label)}|${FAM[g.cat].one} · ${l.count} appel${l.count > 1 ? "s" : ""} dans ${esc(label(n))} (24 h)" style="--c:var(${FAM[g.cat].v})">${g.cat === "mcp" ? logo(g.label) : ico(g.cat)}<b>${esc(g.label)}</b></span>`; }).join("");
+  const open = (n, cls, inside) => `<article data-k="r:${esc(n)}" class="${cls} st-${st[n]}" data-p="${esc(n)}" tabindex="0" role="button" aria-label="Ouvrir ${esc(label(n))}" style="--rc:${repoColor(n)}"><i class="port${isFlashing("port:" + n) ? " flash" : ""}" data-port="${esc(n)}"></i>${inside}</article>`;
+  const work = n => {
+    const r = A.repos[n] || R0;
+    const tags = Object.keys(r.touches).map(o => `<span data-k="o:${esc(o)}" class="tag" style="--c:var(--shared)" data-tip="Touche aussi ${esc(label(o))}|${r.touches[o]} fichier${r.touches[o] > 1 ? "s" : ""} lus ou écrits dans ce projet">→ ${esc(label(o))}</span>`).join("");
+    return open(n, "card", `${head(n, r, tags ? `<div class="tags">${tags}</div>` : "")}<div class="plug"><div class="pins">${pins(n)}</div><ul class="agents">${agentLines(n)}</ul><div class="own${((STRUCT[n] || {}).locals || []).length ? "" : " bare"}">${own(n, r)}</div></div>`);
+  };
+  // ce qui n'existe que dans ce projet : ses skills, ses agents, ses règles. Allumé quand son agent s'en sert
+  const KIND = { skill: "skill", agent: "sub", rules: "rule" };
+  const own = (n, r) => {
+    const all = (STRUCT[n] || {}).locals || [], ord = Object.keys(KIND), used = l => l.kind === "rules" ? 3 : (r.ownLive || {})[l.id] ? 2 : r.locals[l.id] ? 1 : 0;
+    if (!all.length) return n === HIDDEN ? "" : `<span class="nil">rien de propre</span>`;
+    // beaucoup de skills dans un projet : ceux qui servent d'abord, les autres comptés
+    const room = Math.min(OWN_MAX, slots), must = all.filter(l => used(l) > 1).length, keep = all.length > room ? [...all].sort((x, y) => used(y) - used(x)).slice(0, Math.max(room - 1, Math.min(must, slots - 1))) : [...all], rest = all.length - keep.length;
+    return keep.sort((x, y) => ord.indexOf(x.kind) - ord.indexOf(y.kind)).map(l => ownPin(n, r, l)).join("") + (rest ? `<span data-k="n:+" class="pin mine plus" data-tip="${rest} autre${rest > 1 ? "s" : ""} propre${rest > 1 ? "s" : ""} à ce projet|ouvrir le projet pour les voir" style="--c:var(--faint-t)"><b>+ ${rest} autre${rest > 1 ? "s" : ""}</b></span>` : "");
+  };
+  const ownPin = (n, r, l) => { const f = KIND[l.kind], on = l.kind === "rules" || (r.ownLive || {})[l.id];
+    return `<span data-k="n:${esc(l.id)}" class="pin mine${on ? " on" : ""}${isFlashing("o:" + n + "|" + l.id) ? " flash" : ""}" data-tip="${esc(l.label)}|${FAM[f].one} propre à ce projet" style="--c:var(${FAM[f].v})">${ico(f)}<b>${esc(l.label)}</b></span>`; };
+  // un agent qui a fini : la même étiquette que dans la vraie carte, sur une ligne
+  // sa question se lit au survol
+  const wait = n => { const a = agentsOf(n).filter(x => x.status === "waiting"); return open(n, "row", `<span class="ask-tip" data-tip="${esc(a[0]?.title)} · ${ago(a[0]?.since || a[0]?.last || 0)}|${esc(a[0]?.said || "attend ta réponse")}"></span>${mono(n)}<b>${esc(label(n))}</b><span class="spacer"></span><span class="badge waiting">${a.length > 1 ? a.length + " t'attendent" : BADGE.waiting}</span>`); };
+  const quiet = n => { const r = A.repos[n]; return open(n, "row", `${mono(n)}<b>${esc(label(n))}</b><span class="spacer"></span><span class="when">${st[n] === "recent" ? "actif il y a peu" : st[n] === "sleep" ? "rien depuis 24 h" : `${"<i>en </i>pause<i> depuis</i> "}${ago(r ? r.last : 0)}`}</span>`); };
+  // celui qui attend depuis le plus longtemps est en haut ; un nouveau prend la suite, en bas
+  const since = n => (agentsOf(n).find(x => x.status === "waiting") || {}).since || 0;
+  const last = l => [...l].sort((a, b) => (a === HIDDEN) - (b === HIDDEN));       // « Hors projets » ferme toujours la marche
+  const busyL = last(pick("busy")), waitL = last(pick("waiting").sort((a, b) => since(a) - since(b)));
+  const quietL = [...pick("recent"), ...pick("calm"), ...sleep];
+  if (busyL.length !== HOLD.busy) { HOLD.clear(); HOLD.busy = busyL.length; }           // la place se partage autrement : les hauteurs repartent de zéro
+  // au calme, une seule ligne : les plus récents, puis un bouton pour voir les autres
+  const W = $("#repos").clientWidth, touched = new Set(Object.values(A.repos).flatMap(r => Object.keys(r.tlive || {})));
+  // un projet qu'un agent d'à côté est en train de toucher passe devant : le fil qui l'y mène doit se voir
+  const seen = [...quietL].sort((a, b) => (touched.has(b) - touched.has(a)) || ((A.repos[b] || R0).last - (A.repos[a] || R0).last));
+  const wide = n => 72 + label(n).length * 7.2 + (innerWidth <= 1150 ? 0 : innerWidth <= 1340 ? 36 : 122);
+  let room = W - 84, fit = 0; if (seen.reduce((t, n) => t + wide(n), 0) > room) { room -= 96; for (const n of seen) { room -= wide(n); if (room < 0) break; fit++; } } else fit = seen.length;
+  // fenêtre basse : la place va aux projets au travail, ceux au calme tiennent dans le bouton
+  const few = showAll.q ? seen : low ? [] : seen.slice(0, Math.max(1, fit)), more = seen.length - few.length;
+  let h = `<section class="col work" data-k="col:work"><h2><i></i>Au travail<b>${busyL.length}</b></h2><span class="own-h">Propre au projet</span>${busyL.map(work).join("") || `<p class="none" data-k="none:work">Personne ne travaille</p>`}</section>`
+    + (waitL.length ? `<section class="quiet" data-k="w">${waitL.map(wait).join("")}</section>` : "")
+    + (seen.length ? `<section class="quiet${showAll.q ? " all" : ""}" data-k="q">${few.length ? "<h2>Au calme</h2>" : ""}${few.map(quiet).join("")}${more || showAll.q ? `<button class="others" data-k="q:+" data-more="q" aria-expanded="${!!showAll.q}">${showAll.q ? "Replier" : few.length ? `+ ${more} autre${more > 1 ? "s" : ""}` : `${more} au calme`}</button>` : ""}</section>` : "");
+  return paint($("#repos"), h);
 }
-
-/* ---------------- Inspecteur ---------------- */
-
-
-
-
 
 /* ---------------- Zoom dans un repo ---------------- */
 const zOpen = {};
-let ZT = [];        // liens « agent → dossier ou skill du repo »
 function agentsToday(n) {
   const ev = inWin().filter(e => e.project === n);
   const mine = new Set(((STRUCT[n] || {}).locals || []).map(l => l.id));
   const by = {};
   for (const e of ev) {
     const main = e.parent || e.agent;            // l'activité d'un agent secondaire compte pour son agent principal
-    const a = by[main] || (by[main] = { key: main, n: 0, first: e.ts, last: 0, globs: {}, dirs: {}, locs: {}, wrote: [], subs: {} });
-    if (/:0$/.test(e.id)) a.n++;
+    const a = by[main] || (by[main] = { key: main, n: 0, first: e.ts, last: 0, globs: {}, dirs: {}, locs: {}, wrote: [], subs: {}, log: [] });
+    if (/:0$/.test(e.id)) { a.n++; if (!e.parent) a.log.push({ id: e.id, ts: e.ts, what: human(whatOf(e)) }); }
     a.first = Math.min(a.first, e.ts); a.last = Math.max(a.last, e.ts);
     if (e.parent) a.subs[e.agent] = Math.max(a.subs[e.agent] || 0, e.ts);
     const lv = liveEv(e);
@@ -688,13 +1031,13 @@ function agentsToday(n) {
     if (h.file && h.project === n) a.wrote.push({ file: h.file, path: e.path, ts: e.ts, how: /^(Write|Edit|MultiEdit|NotebookEdit)$/.test(e.tool) ? "écrit" : e.tool === "Bash" ? "terminal" : "lu" });
   }
   const live = Object.fromEntries(AGENTS.filter(a => a.project === n).map(a => [a.key, a]));
-  for (const a of AGENTS.filter(a => a.project === n && !a.sub)) if (!by[a.key]) by[a.key] = { key: a.key, n: 0, first: a.last, last: a.last, globs: {}, dirs: {}, locs: {}, wrote: [], subs: {} };
+  for (const a of AGENTS.filter(a => a.project === n && !a.sub)) if (!by[a.key]) by[a.key] = { key: a.key, n: 0, first: a.last, last: a.last, globs: {}, dirs: {}, locs: {}, wrote: [], subs: {}, log: [] };
   const rank = { busy: 0, waiting: 1 };
   return Object.values(by).filter(a => !OPEN || OPEN.has(a.key)).map(a => {
     const L = live[a.key] || {};
     return { ...a, said: L.said || "", status: L.status || "done", what: human(L.what || ""), title: L.title || TITLES[a.key] || TITLES[a.key.slice(0, 8)] || "Session", since: L.since,
       subN: Object.keys(a.subs).length, subLive: AGENTS.filter(x => x.parent === a.key) };
-  }).sort((x, y) => (rank[x.status] ?? 2) - (rank[y.status] ?? 2) || y.last - x.last);
+  }).sort((x, y) => (rank[x.status] ?? 2) - (rank[y.status] ?? 2) || (x.status === "busy" ? (x.key < y.key ? -1 : 1) : y.last - x.last));   // ceux qui travaillent gardent leur place
 }
 
 function zoomView(n, names, st) {
@@ -706,26 +1049,30 @@ function zoomView(n, names, st) {
   const blk = id => (S.blocks || []).find(b => b.id === id) || { id, label: id.split("/").pop() };
   const locOf = id => (S.locals || []).find(l => l.id === id) || { id, label: id.split(":").pop(), kind: id.startsWith("agent:") ? "agent" : "skill" };
   const wrote = []; const seen = new Set();
-  all.flatMap(a => a.wrote).sort((a, b) => b.ts - a.ts).forEach(f => { if (!seen.has(f.file) && wrote.length < 8) { seen.add(f.file); wrote.push(f); } });
-  const others = names.filter(x => x !== n && (x !== HIDDEN || A.repos[x]));
+  const day = inWin().filter(e => e.project === n), crew = new Set(day.map(e => e.parent || e.agent)).size;      // toute la journée, conversations fermées comprises
+  const moves = log => log.length ? `<div class="log"><h5>Derniers gestes</h5><ol>${log.sort((x, y) => y.ts - x.ts).slice(0, 6).map(g => `<li data-k="l:${esc(g.id)}"><time>${hhmm(g.ts)}</time><span>${esc(g.what)}</span></li>`).join("")}</ol></div>` : "";
+  day.filter(e => e.hit && e.hit.file && e.hit.project === n).map(e => ({ file: e.hit.file, path: e.path, ts: e.ts, how: /^(Write|Edit|MultiEdit|NotebookEdit)$/.test(e.tool) ? "écrit" : e.tool === "Bash" ? "terminal" : "lu" })).filter(f => !/[*?{]/.test(f.file) && (f.how !== "terminal" || /\.\w+$/.test(f.file))).sort((a, b) => b.ts - a.ts).forEach(f => { if (!seen.has(f.file) && wrote.length < 8) { seen.add(f.file); wrote.push(f); } });
+  const turn = { waiting: 0, busy: 1 };
+  const others = names.filter(x => x !== n && (x !== HIDDEN || A.repos[x])).sort((a, b) => (turn[st[a]] ?? 2) - (turn[st[b]] ?? 2));
 
   const branch = a => {
     const w = a.status === "waiting", busy = a.status === "busy";
     const state = w ? `<span class="st w">t'attend</span>` : busy ? `<span class="st b">au travail</span>` : `<span class="st d">en pause</span>`;
-    const globs = Object.entries(a.globs).sort((x, y) => y[1].count - x[1].count).map(([id, v]) => {
+    const globs = Object.entries(a.globs).sort((x, y) => ORDER.indexOf(x[0]) - ORDER.indexOf(y[0])).map(([id, v]) => {
       const g = A.globs[id] || { cat: id.split(":")[0], label: id.split(":").slice(1).join(":") };
       const loc = id === "rule:memory" ? "memory||" : fileOf(id, g.label), fl = loc ? loc.replace("||", "|" + n + "|") : "";
-      return `<span class="gtag${loc ? " clic" : ""}" data-g="${esc(id)}" data-live="${v.live ? 1 : 0}"${loc ? ` data-locate="${esc(fl)}" role="button" tabindex="0" data-tip="${esc(g.label)}|clic = ouvrir le fichier"` : ""} style="--c:var(${(FAM[g.cat] || FAM.shared).v})">${ico(g.cat in FAM ? g.cat : "shared")}${esc(g.label)}<em>${v.count}</em></span>`;
+      return `<span class="gtag${loc ? " clic" : ""}" data-g="${esc(id)}" data-live="${v.live ? 1 : 0}"${loc ? ` data-locate="${esc(fl)}" role="button" tabindex="0" data-tip="${esc(g.label)}|clic = ouvrir le fichier"` : ""} style="--c:var(${(FAM[g.cat] || FAM.shared).v})">${g.cat === "mcp" ? logo(g.label) : ico(g.cat in FAM ? g.cat : "shared")}<span class="nm">${esc(g.label)}</span><em>${v.count}×</em></span>`;
     }).join("");
     ZUSE[a.key] = Object.entries(a.locs).map(([id, v]) => ({ id, live: !!v.live }));
     const dt = Object.values(a.dirs).reduce((t, v) => t + v.count, 0) || 1;
     const dirs = Object.entries(a.dirs).sort((x, y) => y[1].count - x[1].count).slice(0, 3);
-    return `<div class="br st-${a.status}" data-br="${esc(a.key)}">
+    return `<div data-k="br:${esc(a.key)}" class="br st-${a.status}" data-br="${esc(a.key)}">
       <div class="br-h"><i class="led"></i><b>${esc(a.title)}</b>${state}<span class="spacer"></span><em>${w ? "depuis " + ago(a.since || a.last) : busy ? ago(a.last) : "il y a " + ago(a.last)}</em></div>
-      ${w && a.said ? `<div class="br-said">« ${esc(a.said)} »</div>` : ""}
+      ${w && a.said ? `<div class="br-said">${esc(a.said)}</div>` : ""}
       <div class="br-body"><div class="br-uses">${globs}${!globs && !Object.keys(a.locs).length ? `<span class="hint">rien de Claude</span>` : ""}</div><div class="br-main">${busy && a.what ? `<div class="br-now">${esc(a.what)}</div>` : ""}
-      ${dirs.length ? `<div class="dirs2">${dirs.map(([id, v]) => `<button data-locate="block|${esc(n)}|${esc(id)}" title="ouvrir"><i style="width:${Math.max(6, v.count / dt * 100)}%"></i><span>${esc(blk(id).label)}</span></button>`).join("")}</div>` : ""}
+      ${dirs.length ? `<div class="dirs2">${dirs.map(([id, v]) => `<button data-locate="block|${esc(n)}|${esc(id)}" title="ouvrir"><span>${esc(blk(id).label)}</span><i><b style="width:${Math.max(6, v.count / dt * 100)}%"></b></i></button>`).join("")}</div>` : ""}
       </div></div>
+      ${moves(a.log)}
       ${a.subN ? `<div class="br-sub">↳ ${a.subN} agent${a.subN > 1 ? "s" : ""} secondaire${a.subN > 1 ? "s" : ""} lancé${a.subN > 1 ? "s" : ""}${a.subLive.length ? " · " + a.subLive.length + " en cours" : ""}</div>` : ""}
     </div>`;
   };
@@ -737,10 +1084,10 @@ function zoomView(n, names, st) {
       <button class="icon-btn" id="close" title="Fermer (Échap)" aria-label="Fermer">${ico("x")}</button></div>
     <div class="zbody">
       <div class="tree2">
-        <button class="root" ${rules ? `data-locate="rules|${esc(n)}|"` : ""} data-tip="${rules ? "CLAUDE.md|les règles de ce repo, chargées par chaque agent · clic = ouvrir" : "Pas de CLAUDE.md|ce repo n'a pas de règles propres"}">
-          <span class="root-ic">${ico("claude")}</span><span><b>Claude dans ${esc(label(n))}</b><small>${rules ? "suit le CLAUDE.md du repo" : "sans règles propres"} · ${all.length} agent${all.length > 1 ? "s" : ""} en 24 h</small></span>
+        <button class="root" ${rules ? `data-locate="rules|${esc(n)}|"` : ""} data-tip="${rules ? "CLAUDE.md|les règles de ce projet, chargées par chaque agent · clic = ouvrir" : "Pas de CLAUDE.md|ce projet n'a pas de règles propres"}">
+          <span class="root-ic">${ico("claude")}</span><span><b>Claude dans ${esc(label(n))}</b><small>${rules ? "suit le CLAUDE.md du projet" : "sans règles propres"} · ${crew} agent${crew > 1 ? "s" : ""} en 24 h</small></span>
         </button>
-        <div class="branches">${shown.map(branch).join("") || `<p class="empty">Aucune conversation ouverte n'a travaillé ici en 24 h.</p>`}
+        <div class="branches">${shown.map(branch).join("") || `<p class="empty">Aucune conversation ouverte n'a travaillé ici en 24 h.</p>${day.length ? `<div class="br past">${moves(day.filter(e => /:0$/.test(e.id)).map(e => ({ id: e.id, ts: e.ts, what: human(whatOf(e)) })))}</div>` : ""}`}
           ${hidden > 0 ? `<p class="hint" style="padding-left:6px">+ ${hidden} autre${hidden > 1 ? "s" : ""} session${hidden > 1 ? "s" : ""} ouverte${hidden > 1 ? "s" : ""}</p>` : ""}</div>
       </div>
       <aside class="zside2">
@@ -749,12 +1096,10 @@ function zoomView(n, names, st) {
         <ul class="files">${wrote.map(f => `<li><button ${f.path ? `data-open="${esc(f.path)}"` : ""} data-tip="${esc(f.file)}|${f.how === "écrit" ? "écrit par un agent" : f.how === "terminal" ? "utilisé par une commande de terminal" : "lu par un agent"} · ${ago(f.ts)}">${ico(f.how === "écrit" ? "pencil" : f.how === "terminal" ? "pulse" : "file")}<span><b>${esc(f.file)}</b><small>${f.how}</small></span><em>${ago(f.ts)}</em></button></li>`).join("") || `<li class="empty">Aucun fichier suivi en 24 h.</li>`}</ul>
       </aside>
     </div>
-    <div class="zleg"><span><i class="ledm"></i>travaille</span><span><i class="ledw"></i>t'attend</span><span>${mono(n)} propre au repo</span><span><svg width="24" height="6" aria-hidden="true"><path class="wire on" d="M0 3H24" stroke="var(--ink)" stroke-width="2"/></svg>tirets qui défilent : en ce moment</span><span><svg width="24" height="6" aria-hidden="true"><path class="wire past" d="M1 3H23" stroke="var(--ink)" stroke-width="2"/></svg>trait pâle : plus tôt (24 h)</span></div>
+    <div class="zleg"><span><i class="ledm"></i>travaille</span><span><i class="ledw"></i>t'attend</span><span>${mono(n)} propre au projet</span><span><svg width="24" height="6" aria-hidden="true"><path class="wire on" d="M0 3H24" stroke="var(--ink)" stroke-width="2"/></svg>lumière qui défile : en ce moment</span><span><svg width="24" height="6" aria-hidden="true"><path class="wire past" d="M1 3H23" stroke="var(--ink)" stroke-width="2"/></svg>trait pâle : plus tôt (24 h)</span></div>
   </article>
-  <div class="sleep"><span>Autres repos</span>${others.map(o => `<button class="ghost" data-p="${esc(o)}">${["busy", "waiting"].includes(st[o]) ? `<i class="dot st-${st[o]}"></i>` : ""}${mono(o)}${esc(label(o))}</button>`).join("")}</div>`;
+  <div class="sleep"><span>Autres projets</span>${others.map(o => `<button class="ghost st-${st[o]}" data-p="${esc(o)}" data-tip="${esc(label(o))}|${st[o] === "waiting" ? "t'attend" : st[o] === "busy" ? "au travail" : st[o] === "recent" ? "actif il y a peu" : "en pause depuis " + ago((A.repos[o] || {}).last || 0)}">${["busy", "waiting"].includes(st[o]) ? `<i class="dot st-${st[o]}"></i>` : ""}${mono(o)}<span>${esc(label(o))}</span></button>`).join("")}</div>`;
 }
-
-function drawNet() { ZT = []; }
 
 /* Colonne « Claude dans ce repo » : les skills, agents, règles et mémoire propres au repo, présentés comme la colonne
    Claude (mêmes familles, mêmes couleurs). Ce qui sert aux conversations ouvertes est épinglé et relié par un fil. */
@@ -776,8 +1121,8 @@ function repoColumn(n, S, agents) {
     if (!items.length) continue;
     const on = items.filter(x => use[x.id]), rest = items.filter(x => !use[x.id]), open = zFam[n + key];
     const chip = (x, idle) => { const u = use[x.id];
-      return `<button class="chip lchip${idle ? " idle" : ""}" data-l="${esc(x.id)}" data-locate="${esc(x.spec)}" data-tip="${esc(x.name)}|${FAM[key].one} propre à ce repo · ${u ? `${u.count} appel${u.count > 1 ? "s" : ""} · dernier il y a ${ago(u.last)}` : "pas utilisé par les conversations ouvertes"} · clic = ouvrir le fichier">${u && u.live ? `<i class="now"></i>` : ""}<span>${esc(x.name)}</span>${u ? `<em>${u.count}</em>` : ""}</button>`; };
-    h += `<div class="fam" style="--c:var(${FAM[key].v});--ct:var(${FAM[key].v}-t)"><button class="fam-h" data-zfam="${esc(n + key)}" aria-expanded="${!!open}">${ico(icon)}<b>${title}</b>${on.length ? `<span class="lv">${on.length} ici</span>` : ""}<span class="n">${items.length}</span><span class="car" aria-hidden="true">${rest.length ? (open ? "−" : "+") : ""}</span></button>`
+      return `<button class="chip lchip${idle ? " idle" : ""}" data-l="${esc(x.id)}" data-locate="${esc(x.spec)}" data-tip="${esc(x.name)}|${FAM[key].one} propre à ce projet · ${u ? `${u.count} appel${u.count > 1 ? "s" : ""} · dernier il y a ${ago(u.last)}` : "pas utilisé par les conversations ouvertes"} · clic = ouvrir le fichier">${u && u.live ? `<i class="now"></i>` : ""}<span>${esc(x.name)}</span>${u ? `<em>${u.count}×</em>` : ""}</button>`; };
+    h += `<div class="fam" style="--c:var(${FAM[key].v});--ct:var(${FAM[key].v}-t)"><button class="fam-h" data-zfam="${esc(n + key)}" aria-expanded="${!!open}">${ico(icon)}<b>${title}</b><span class="lv" data-on="${on.length > 0}">${on.length} ici</span><span class="car" aria-hidden="true">${rest.length ? (open ? "−" : "+") : ""}</span></button>`
       + on.map(x => chip(x)).join("") + (open && rest.length ? `<div class="idle-list">${rest.map(x => chip(x, true)).join("")}</div>` : "") + `</div>`;
   }
   return h + `</div>`;
@@ -786,19 +1131,10 @@ function repoColumn(n, S, agents) {
 /* ---------------- Pistes (SVG) ---------------- */
 // un fil qui part d'un élément (x1, y1), descend un couloir vertical (lx) et se branche sur plusieurs destinations
 function busPaths(x1, y1, lx, ends, color, at) {
-  const seg = (cls, d) => `<path class="wire ${cls}" ${at} d="${d}" stroke="${color}" stroke-width="2"/>`;
-  const ys = ends.map(e => e.ty), y0 = Math.min(y1, ...ys), yN = Math.max(y1, ...ys);
-  const live = ends.filter(e => e.live);
-  let p = "";
-  if (live.length) {
-    // les tirets s'arrêtent au dernier branchement en direct ; au-delà, le fil redevient pâle
-    const ly = [y1, ...live.map(e => e.ty)], a = Math.min(...ly), b = Math.max(...ly);
-    ends.filter(e => e.ty < a).forEach(e => p += seg("past", `M${lx},${a} V${e.ty} H${e.tx}`));
-    ends.filter(e => e.ty > b).forEach(e => p += seg("past", `M${lx},${b} V${e.ty} H${e.tx}`));
-    p += seg("on", `M${x1},${y1} H${lx} M${lx},${a} V${b}`);
-  } else p += seg("past", `M${x1},${y1} H${lx} M${lx},${y0} V${yN}`);
-  ends.forEach(e => p += seg(e.live ? "on" : "past", `M${lx},${e.ty} H${e.tx}`));
-  return p;
+  const way = e => { const s = e.tx > lx ? 1 : -1, r = Math.min(9, Math.abs(e.ty - y1) / 2), dy = e.ty > y1 ? r : -r;
+    return r < 2 ? `M${x1},${y1} H${lx} L${lx + s * 6},${e.ty} H${e.tx}` : `M${x1},${y1} H${lx - s * r} Q${lx},${y1} ${lx},${y1 + dy} V${e.ty - dy} Q${lx},${e.ty} ${lx + s * r},${e.ty} H${e.tx}`; };
+  const sorted = [...ends].sort((a, b) => (a.live ? 1 : 0) - (b.live ? 1 : 0));   // ce qui sert en ce moment passe par-dessus
+  return sorted.map(e => `<path class="gap" ${at} d="${way(e)}"/>`).join("") + sorted.map(e => (e.live ? `<path class="track" ${at} d="${way(e)}" stroke="${color}"/>` : "") + `<path class="wire ${e.live ? "on" : "past"}" ${at} d="${way(e)}" stroke="${color}"/>`).join("");
 }
 function drawZoomWires(stage, svg, sr, sc) {
   const er = $("#eco").getBoundingClientRect();
@@ -812,8 +1148,7 @@ function drawZoomWires(stage, svg, sr, sc) {
     .filter(x => x.chip && A.globs[x.g]);
   items.forEach(x => x.cy = x.chip.getBoundingClientRect().top);
   items.sort((a, b) => a.cy - b.cy);
-  const LG = 13, n = items.length;
-  stage.style.setProperty("--bus", Math.max(56, n * LG + 44) + "px");
+  const n = items.length, BUS = reserve(), LG = Math.min(13, (BUS - 40) / Math.max(4, n));
   const x0 = (er.right - sr.left) / sc + 18;
   const P = (x, y) => [(x - sr.left) / sc, (y - sr.top) / sc];
   let paths = "", pads = "";
@@ -824,7 +1159,7 @@ function drawZoomWires(stage, svg, sr, sc) {
     const ends = x.ts.map(t => { const b = t.getBoundingClientRect(); const [tx, ty] = P(b.left, b.top + b.height / 2); return { tx, ty, live: t.dataset.live === "1" }; });
     const at = `data-g="${esc(x.g)}" data-p="${esc(SEL.id)}"`;
     paths += busPaths(x1, y1, lx, ends, color, at);
-    ends.forEach(e => pads += `<circle class="pad" ${at} cx="${lx}" cy="${e.ty}" r="3.2" fill="${color}"/><circle class="pad" ${at} cx="${e.tx}" cy="${e.ty}" r="2.6" fill="${color}"/>`);
+    ends.forEach(e => pads += `<circle class="pad" ${at} cx="${e.tx}" cy="${e.ty}" r="2.6" fill="${color}"/>`);
     pads += `<circle class="pad" ${at} cx="${x1}" cy="${y1}" r="2.6" fill="${color}"/>`;
   });
   // éléments propres au repo (colonne de droite) -> bord droit des conversations qui s'en servent
@@ -847,68 +1182,89 @@ function drawZoomWires(stage, svg, sr, sc) {
       const [x1, y1] = P(x.cr.left, x.cr.top + x.cr.height / 2), lx = (zr.left - sr.left) / sc - 10 - i * LL;
       const color = `var(${famOf(x.id)})`, at = `data-l="${esc(x.id)}" data-p="${esc(SEL.id)}"`;
       paths += busPaths(x1, y1, lx, ends, color, at);
-      ends.forEach(e => pads += `<circle class="pad" ${at} cx="${lx}" cy="${e.ty}" r="3.2" fill="${color}"/><circle class="pad" ${at} cx="${e.tx}" cy="${e.ty}" r="2.6" fill="${color}"/>`);
+      ends.forEach(e => pads += `<circle class="pad" ${at} cx="${e.tx}" cy="${e.ty}" r="2.6" fill="${color}"/>`);
       pads += `<circle class="pad" ${at} cx="${x1}" cy="${y1}" r="2.6" fill="${color}"/>`;
     });
   }
-  svg.innerHTML = paths + pads;
+  paintWires(svg, paths + pads);
   applyFocus();
 }
 
+// L'ordre des couloirs : celui qui croise le moins. On essaie tous les rangements possibles, une seule fois par disposition.
+function untangle(w, was) {
+  const n = w.length, inside = (y, o) => y > o.lo + 1 && y < o.hi - 1;
+  if (n > 12) return w.map((_, i) => i).sort((a, b) => w[b].y1 - w[a].y1);
+  const c = w.map((a, i) => w.map((b, j) => i === j ? 0 : a.ends.filter(y => inside(y, b)).length + (inside(b.y1, a) ? 1 : 0) + (a.ends.some(y => Math.abs(y - b.y1) < 6) ? 3 : 0) + (   // deux fils presque à la même hauteur ne se suivent pas
+    (was.get(a.g) ?? 0) > (was.get(b.g) ?? 0) ? .01 : 0)));
+  const cost = new Float64Array(1 << n).fill(Infinity), last = new Int8Array(1 << n); cost[0] = 0;
+  for (let m = 0; m < 1 << n; m++) for (let j = 0; j < n; j++) { if (m >> j & 1) continue;
+    let k = cost[m]; for (let i = 0; i < n; i++) if (m >> i & 1) k += c[i][j];
+    if (k < cost[m | 1 << j] - 1e-9) { cost[m | 1 << j] = k; last[m | 1 << j] = j; } }
+  const out = []; for (let m = (1 << n) - 1; m; m ^= 1 << last[m]) out.unshift(last[m]);
+  return out;
+}
+function reserve() { const stage = $("#stage"), n = new Set(Object.values(A.links).filter(l => l.live).map(l => l.g)).size,
+    bus = Math.round(Math.min(172, Math.max(92, stage.offsetWidth * .112)) + (innerWidth < 1150 ? 0 : n > 16 ? 64 : n > 11 ? 32 : 0)); if (stage.style.getPropertyValue("--bus") !== bus + "px") stage.style.setProperty("--bus", bus + "px"); return bus; }
+const LANE = new Map(); let laneKey = "";       // élément -> { from, to, at } : un couloir qui change de place glisse
+const laneAt = (l, t) => { const k = CALM ? 1 : Math.min(1, (t - l.at) / 620), e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2; return l.from + (l.to - l.from) * e; };
+const restY = (el, top) => { let y = 0; for (; el && el !== top; el = el.offsetParent) y += el.offsetTop; return y; };
 function drawWires() {
   const stage = $("#stage"), svg = $("#wires"), sr = stage.getBoundingClientRect();
   const sc = stage.offsetWidth ? sr.width / stage.offsetWidth : 1;
   if (SEL && SEL.kind === "repo") return drawZoomWires(stage, svg, sr, sc);
-  const ports = [...document.querySelectorAll("[data-port]")];
-  // un fil par lien : chacun a son propre couloir vertical et sa propre entrée sur la carte
-  const zr = SEL && SEL.kind === "repo" ? SEL.id : null;
-  const hg = hovered && hovered[0] === "g" ? hovered[1] : null;
-  const src = zr ? (hg ? [...document.querySelectorAll(`#repos .gtag[data-g="${CSS.escape(hg)}"]`)].map((t, i) => { t.dataset.port2 = "t" + i; return { p: "t" + i, g: hg, count: 1, last: +t.dataset.last || 0, repo: zr }; }) : [])
-                 : Object.values(A.links).filter(l => l.live).map(l => ({ ...l, repo: l.p }));
-  const links = src.map(l => ({ l, chip: document.querySelector(`.chip[data-g="${CSS.escape(l.g)}"]`),
-      port: zr ? document.querySelector(`[data-port2="${CSS.escape(l.p)}"]`) : ports.find(p => p.dataset.port === l.p) }))
-    .filter(x => x.chip && x.port);
-  const er = $("#eco").getBoundingClientRect();
-  const visible = links.filter(x => { const c = x.chip.getBoundingClientRect(); return c.bottom >= er.top && c.top <= er.bottom; });
-  const LG = 14;
-  stage.style.setProperty("--bus", Math.max(56, visible.length * LG + 40) + "px");
-  const x0 = (er.right - sr.left) / sc + 16;
-  // ordre des couloirs : les fils qui partent le plus haut prennent le couloir le plus à droite, pour ne pas se croiser
-  visible.forEach(x => { x.cy = x.chip.getBoundingClientRect().top; x.py = x.port.getBoundingClientRect().top; });
-  visible.sort((a, b) => a.py - b.py || a.cy - b.cy);
-  const perPort = {};
-  let paths = "", pads = "";
-  // barre d'entrée haute (zoom) : chaque fil entre à sa hauteur, sans se croiser
-  const taken = [];
-  visible.sort((a, b) => a.cy - b.cy);
-  visible.forEach((x, i) => {
-    const { l } = x, cr = x.chip.getBoundingClientRect(), pr = x.port.getBoundingClientRect();
-    const k = perPort[l.p] = (perPort[l.p] || 0) + 1;
-    const x1 = (cr.right - sr.left) / sc, y1 = (cr.top + cr.height / 2 - sr.top) / sc;
-    const tall = false;
-    let y2 = tall ? Math.min((pr.bottom - sr.top) / sc - 8, Math.max((pr.top - sr.top) / sc + 8, y1)) : (pr.top - sr.top) / sc + 2 + (k - 1) * 7;
-    if (tall) { while (taken.some(t => Math.abs(t - y2) < 9)) y2 += 9; taken.push(y2); }
-    const lx = x0 + (tall ? i : visible.length - 1 - i) * LG, x2 = (pr.left - sr.left) / sc + (tall ? 0 : 4);
-    const g = A.globs[l.g], color = `var(${FAM[g.cat].v})`;
-    const r = 5, dy = y2 > y1 ? r : -r;
-    const d = Math.abs(y2 - y1) < 2 * r ? `M${x1},${y1} H${x2}` : `M${x1},${y1} H${lx - r} Q${lx},${y1} ${lx},${y1 + dy} V${y2 - dy} Q${lx},${y2} ${lx + r},${y2} H${x2}`;
-    const liveL = !!l.live;
-    paths += `<path class="wire${liveL ? " on" : ""}${isFlashing("w:" + l.repo + "|" + l.g) ? " pulse" : ""}" data-p="${esc(l.repo)}" data-g="${esc(l.g)}" data-a="${esc(l.p)}" d="${d}" stroke="${color}" stroke-width="2" opacity=".95"/>`;
-    pads += `<circle class="pad" data-p="${esc(l.p)}" data-g="${esc(l.g)}" cx="${x2}" cy="${y2}" r="3" fill="${color}"/><circle class="pad" data-p="${esc(l.p)}" data-g="${esc(l.g)}" cx="${x1}" cy="${y1}" r="2.5" fill="${color}"/>`;
+  // la place des fils est réservée d'avance : les cartes ne bougent pas quand un fil s'ajoute
+  const BUS = reserve(), LG = (BUS - 38) / Math.max(10, new Set(Object.values(A.links).filter(l => l.live).map(l => l.g)).size - 1);
+  const eco = $("#eco"), er = eco.getBoundingClientRect(), rr = ($("#repos .col") || $("#repos")).getBoundingClientRect(), t = performance.now();
+  // un fil par élément de Claude ; s'il sert à deux projets, il se ramifie
+  const by = new Map();
+  Object.values(A.links).filter(l => l.live).forEach(l => {
+    const chip = eco.querySelector(`.chip[data-g="${CSS.escape(l.g)}"]`), pin = document.querySelector(`#repos .pin[data-w="${CSS.escape(l.p + "|" + l.g)}"]`) || document.querySelector(`#repos .pin[data-rest="${CSS.escape(l.p)}"]`);
+    if (!chip || !pin || !pin.offsetWidth) return;
+    const c = chip.getBoundingClientRect(), p = pin.getBoundingClientRect();
+    if (c.bottom < er.top || c.top > er.bottom || p.bottom < rr.top || p.top > rr.bottom) return;
+    if (!by.has(l.g)) by.set(l.g, { g: l.g, chip, c, to: [] });
+    by.get(l.g).to.push({ l, pin, p });
   });
-  if (!zr) { const rw = repoWires(sr, sc); paths += rw[0]; pads += rw[1]; }
-  svg.innerHTML = paths + pads;
+  const all = [...by.values()].map(w => { const y1 = restY(w.chip, stage) + w.chip.offsetHeight / 2 - eco.scrollTop, ends = w.to.map(x => restY(x.pin, stage) + x.pin.offsetHeight / 2);
+    return { ...w, y1, ends, lo: Math.min(y1, ...ends), hi: Math.max(y1, ...ends) }; });
+  const key = BUS + all.map(w => w.g + Math.round(w.y1) + "," + w.ends.map(Math.round)).join("|");
+  if (key !== laneKey) {
+    const first = !laneKey, was = new Map([...LANE].map(([g, l]) => [g, l.to])); laneKey = key;
+    const x0 = (er.right - sr.left) / sc + 20 + (10 - Math.min(10, all.length - 1)) / 2 * LG;
+    LANE.forEach((_, g) => { if (!by.has(g)) LANE.delete(g); });
+    untangle(all, was).forEach((i, k) => { const g = all[i].g, to = x0 + k * LG, l = LANE.get(g); if (!l || l.to !== to) LANE.set(g, { from: l && !first ? laneAt(l, t) : to, to, at: t }); });
+    follow(660);
+  }
+  let paths = "", pads = "";
+  // celui du couloir de droite se dessine en dernier : aux croisements, il passe par-dessus et coupe l'autre
+  all.sort((a, b) => LANE.get(a.g).to - LANE.get(b.g).to).forEach(w => {
+    const lx = laneAt(LANE.get(w.g), t), x1 = (w.c.right - sr.left) / sc, y1 = (w.c.top + w.c.height / 2 - sr.top) / sc;
+    const color = `var(${FAM[A.globs[w.g].cat].v})`, G = esc(w.g); let under = "", over = "";
+    w.to.forEach(({ l, p }) => {
+      const x2 = (p.left - sr.left) / sc, y2 = (p.top + p.height / 2 - sr.top) / sc, r = Math.min(9, Math.abs(y2 - y1) / 2), dy = y2 > y1 ? r : -r; // un petit écart fait un petit coude
+      const d = r < .5 ? `M${x1},${y1} H${x2}` : `M${x1},${y1} H${lx - r} Q${lx},${y1} ${lx},${y1 + dy} V${y2 - dy} Q${lx},${y2} ${lx + r},${y2} H${x2}`;
+      const k = esc(l.p + "|" + l.g), at = `data-p="${esc(l.p)}" data-g="${G}" d="${d}"`;
+      under += `<path data-k="h:${k}" class="gap" ${at}/>`;
+      over += `<path data-k="v:${k}" class="track" ${at} stroke="${color}"/><path data-k="w:${k}" class="wire on${isFlashing("w:" + l.p + "|" + l.g) ? " pulse" : ""}" ${at} stroke="${color}"/>`;
+      pads += `<circle data-k="d:${k}" class="pad" data-p="${esc(l.p)}" data-g="${G}" cx="${x2}" cy="${y2}" r="3.4" fill="${color}"/>`;
+    });
+    paths += under + over;
+    pads += `<circle data-k="e:${G}" class="pad" data-g="${G}" cx="${x1}" cy="${y1}" r="3" fill="${color}"/>`;
+  });
+  const rw = repoWires(sr, sc); paths += rw[0]; pads += rw[1];
+  paintWires(svg, paths + pads);
   applyFocus();
 }
 
 // liens entre repos : un agent qui travaille touche en ce moment (< 2 min) les fichiers d'un autre repo.
-// Le fil part du bord droit de son repo et entre dans l'autre par la droite, dans un couloir à droite des cartes.
+// Le fil part du bord droit de son repo, descend dans un couloir à droite des cartes, et entre dans l'autre par la droite
+// (une carte au travail) ou par le haut (une rangée du bas, où les projets sont côte à côte : il ne traverse pas les voisins).
 function repoWires(sr, sc) {
   const box = n => document.querySelector(`#repos .card[data-p="${CSS.escape(n)}"], #repos .row[data-p="${CSS.escape(n)}"]`);
   const rl = [];
   for (const r of Object.values(A.repos)) for (const o of Object.keys(r.tlive || {}))
     { const a = box(r.name), b = box(o); if (a && b) rl.push({ s: r.name, o, a, b }); }
-  const rp = $("#repos"), pad = (rl.length ? 22 + rl.length * 12 : 18) + "px";
+  const rp = $("#repos"), pad = (rl.length ? 22 + rl.length * 12 : 4) + "px";
   if (rp.style.paddingRight !== pad) rp.style.paddingRight = pad;      // le couloir s'ouvre seulement s'il y a des liens
   const vr = rp.getBoundingClientRect();
   let paths = "", pads = "";
@@ -918,8 +1274,15 @@ function repoWires(sr, sc) {
     const xa = (ar.right - sr.left) / sc, xb = (br.right - sr.left) / sc, lx = (vr.right - sr.left) / sc - 12 - i * 12;
     if (ar.bottom < vr.top || ar.top > vr.bottom || br.bottom < vr.top || br.top > vr.bottom) return;   // repo caché par le défilement
     const color = repoColor(x.s), r = 5, dy = y2 > y1 ? r : -r;
+    const wire = (d, at) => `<path class="track" ${at} d="${d}" style="--w:${color}"/><path class="wire on" ${at} d="${d}" stroke="${color}"><title>${esc(label(x.s))} touche ${esc(label(x.o))} en ce moment</title></path>`;
+    if (x.b.matches(".row")) {
+      const xt = (br.left + br.width / 2 - sr.left) / sc + i * 10, yt = (br.top - sr.top) / sc, yg = yt - 6, at = `data-p="${esc(x.s)}" data-p2="${esc(x.o)}"`;
+      paths += wire(`M${xa},${y1} H${lx - r} Q${lx},${y1} ${lx},${y1 + r} V${yg - r} Q${lx},${yg} ${lx - r},${yg} H${xt + 3} Q${xt},${yg} ${xt},${yg + 3} V${yt}`, at);
+      pads += `<circle class="pad" ${at} cx="${xa}" cy="${y1}" r="3" fill="${color}"/><path class="pad" ${at} d="M${xt},${yt + 5} L${xt - 4},${yt - 1} L${xt + 4},${yt - 1}Z" fill="${color}"/>`;
+      return;
+    }
     const at = `data-p="${esc(x.s)}" data-p2="${esc(x.o)}"`;
-    paths += `<path class="wire on" ${at} d="M${xa},${y1} H${lx - r} Q${lx},${y1} ${lx},${y1 + dy} V${y2 - dy} Q${lx},${y2} ${lx - r},${y2} H${xb + 1}" stroke="${color}" stroke-width="2"><title>${esc(label(x.s))} touche ${esc(label(x.o))} en ce moment</title></path>`;
+    paths += wire(`M${xa},${y1} H${lx - r} Q${lx},${y1} ${lx},${y1 + dy} V${y2 - dy} Q${lx},${y2} ${lx - r},${y2} H${xb + 1}`, at);
     pads += `<circle class="pad" ${at} cx="${xa}" cy="${y1}" r="3" fill="${color}"/><path class="pad" ${at} d="M${xb + 1},${y2} L${xb + 7},${y2 - 4} L${xb + 7},${y2 + 4}Z" fill="${color}"/>`;
   });
   return [paths, pads];
@@ -934,12 +1297,14 @@ function applyFocus() {
   const f = hovered || (SEL && SEL.kind === "global" ? ["g", SEL.id] : null);
   if (!f) { stage.classList.remove("focusing"); return; }
   const wires = [...document.querySelectorAll(`#wires [data-${f[0]}="${CSS.escape(f[1])}"]` + (f[0] === "p" ? `, #wires [data-p2="${CSS.escape(f[1])}"]` : ""))];
+  if (!wires.length && !(SEL && SEL.kind === "global" && f[1] === SEL.id)) { stage.classList.remove("focusing"); return; }   // rien à suivre : on n'éteint pas le reste
   stage.classList.add("focusing");
   if (f[0] === "p") document.querySelector(`.card[data-p="${CSS.escape(f[1])}"], .row[data-p="${CSS.escape(f[1])}"]`)?.classList.add("hl");
   if (f[0] === "g") document.querySelector(`.chip[data-g="${CSS.escape(f[1])}"]`)?.classList.add("hl");
   wires.forEach(w => {
     w.classList.add("hl");
     if (w.dataset.g) document.querySelector(`.chip[data-g="${CSS.escape(w.dataset.g)}"]`)?.classList.add("hl");
+    if (w.dataset.g && w.dataset.p) document.querySelector(`.pin[data-w="${CSS.escape(w.dataset.p + "|" + w.dataset.g)}"]`)?.classList.add("hl");
     for (const p of [w.dataset.p, w.dataset.p2]) if (p) document.querySelector(`.card[data-p="${CSS.escape(p)}"], .row[data-p="${CSS.escape(p)}"]`)?.classList.add("hl");
   });
 }
@@ -971,7 +1336,7 @@ document.addEventListener("mousemove", e => {
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.opacity = 0, 2200); }
 async function openPath(path) {
   const r = await fetch("/open", { method: "POST", headers: { "Content-Type": "application/json", "X-Dash": "1" }, body: JSON.stringify({ path }) }).then(r => r.json()).catch(() => ({}));
-  toast(r.ok ? "Ouvert dans le Finder" : "Impossible d'ouvrir ce fichier");
+  toast(r.demo ? "Démo : dans la vraie carte, le fichier s'ouvre" : r.ok ? "Ouvert" : "Impossible d'ouvrir ce fichier");
 }
 async function locateAndOpen(spec) {
   const [kind, project, name] = spec.split("|");
@@ -984,7 +1349,7 @@ async function select(kind, id) {
     SEL = { kind, id };
     if (kind === "repo" && id !== HIDDEN && !STRUCT[id]) await loadStruct(id);
   }
-  hovered = null; render();
+  hovered = null; HOLD.clear(); laneKey = ""; render();
 }
 document.addEventListener("click", e => {
   const t = e.target;
@@ -1009,15 +1374,18 @@ document.addEventListener("input", e => {
 addEventListener("keydown", e => {
   if (e.key === "Escape" && SEL) { SEL = null; render(); }
   const el = document.activeElement;
+  if ((e.key === "Enter" || e.key === " ") && el && el.matches(".gtag[data-locate]")) { e.preventDefault(); locateAndOpen(el.dataset.locate); }
   if ((e.key === "Enter" || e.key === " ") && el && el.matches("article[data-p]")) { e.preventDefault(); select("repo", el.dataset.p); }
 });
 $("#theme").onclick = () => {
   const dark = document.documentElement.dataset.theme === "dark";
   document.documentElement.dataset.theme = dark ? "light" : "dark";
-  try { localStorage.setItem("maquette-theme", dark ? "light" : "dark"); } catch (e) {}
+  try { localStorage.setItem("carte-mere-theme", dark ? "light" : "dark"); } catch (e) {}
   render();
 };
-let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 100); });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { HOLD.clear(); LANE.clear(); laneKey = ""; render(); follow(0); }, 100); });
+// la carte sort de l'écran : elle s'arrête ; elle revient : elle se remet à jour
+new IntersectionObserver(([e]) => { asleep = !e.isIntersecting; document.documentElement.classList.toggle("asleep", asleep); if (!asleep && A) render(); }).observe(document.documentElement);
 
 /* ---------------- Direct ---------------- */
 function flash(ids, ms = 1400) { const u = Date.now() + ms; ids.forEach(id => flashes.set(id, u)); setTimeout(render, ms + 30); }
@@ -1066,16 +1434,16 @@ async function boot() {
         EVENTS.push(e);
         if (NOISE.has(e.tgt)) continue;
         ids.push("port:" + e.project);
-        if (isGlobal(e)) ids.push(e.tgt, "w:" + e.project + "|" + e.tgt);
+        if (isGlobal(e)) ids.push(e.tgt, "w:" + e.project + "|" + e.tgt); else if (ownOf(e)) ids.push("o:" + e.project + "|" + ownOf(e));
         if (e.tgt && e.tgt.startsWith("proj:")) ids.push("port:" + e.tgt.slice(5));
       }
       flash(ids); soon();
     }
   };
-  setInterval(render, 15000);
+  setInterval(() => { if (!asleep && !CALM) render(); }, 15000);
 }
 $("#eco").addEventListener("scroll", () => requestAnimationFrame(drawWires));
-document.addEventListener("scroll", e => { if (e.target.closest && e.target.closest(".zbody, .tree2, .repos")) requestAnimationFrame(drawWires); }, true);
+document.addEventListener("scroll", e => { if (e.target.closest && e.target.closest(".zbody, .tree2, .repos, .col")) requestAnimationFrame(drawWires); }, true);
 boot();
 </script>
 </body>

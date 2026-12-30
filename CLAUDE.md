@@ -31,8 +31,9 @@ Dis-le à la personne avant d'installer sur Windows ou Linux.
 6. **Vérifie** que http://localhost:8765/history répond (curl, ou
    `python3 -c "import urllib.request as u; print(u.urlopen('http://localhost:8765/history').read()[:300])"`),
    puis montre la page.
-7. **Explique en trois phrases** : à gauche Claude (ce qui est installé, en couleur ce qui sert maintenant), à droite
-   les projets (orange = un agent travaille, ocre = il attend une réponse), un clic sur un projet ouvre son zoom.
+7. **Explique en trois phrases** : à gauche, ce que Claude a de commun à tous les projets, relié par un fil au projet qui
+   s'en sert en ce moment ; à droite, les projets au travail, avec ce qui n'est qu'à eux (skills, agents, règles) ; en bas,
+   ceux qui attendent une réponse et ceux au calme. Un clic sur un projet l'ouvre.
 
 ## Si ça coince sous Windows ou Linux
 
@@ -49,6 +50,8 @@ Note ce que tu as corrigé à la fin de ce fichier, pour la personne qui a parta
 - N'installe rien : pas de pip, pas de npm, pas de Homebrew, pas de winget. Python 3.9+ suffit.
 - N'écris rien dans les dossiers de projets, ne les parcours pas en profondeur.
 - Ne touche à aucun réglage de sécurité (politique d'exécution, antivirus, pare-feu).
+- Un connecteur sans logo garde une icône de prise. Pour lui en donner un : le vrai logo dans `logos/`, puis une ligne dans
+  `LOGO` (`index.html`). Ne dessine jamais un logo.
 - Les connecteurs inconnus s'affichent « MCP xxxx » : ajoute-les dans `MCP_NAMES` en haut de `server.py`
   seulement si tu connais leur vrai nom (demande sinon), puis relance l'installateur.
 - Pour tester sans données réelles : `python3 demo.py` (Windows : `python demo.py`), puis http://localhost:8766.

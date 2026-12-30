@@ -162,9 +162,11 @@ def structure(project):
                 locals_.append({"id": "rules", "label": (prefix + n), "kind": "rules"})
         for sub, kind in (("skills", "skill"), ("agents", "agent")):
             try:
-                for e in os.scandir(base / ".claude" / sub):
+                for e in sorted(os.scandir(base / ".claude" / sub), key=lambda e: e.name.lower()):
+                    # un skill est un dossier avec son SKILL.md, un agent est un fichier .md : le reste n'est ni l'un ni l'autre
+                    ok = os.path.isfile(os.path.join(e.path, "SKILL.md")) if kind == "skill" else e.name.endswith(".md")
                     nm = nfc(e.name[:-3] if e.name.endswith(".md") else e.name)
-                    if not nm.startswith("."):
+                    if ok and not nm.startswith("."):
                         locals_.append({"id": kind + ":" + nm, "label": nm, "kind": kind})
             except OSError:
                 pass
@@ -191,7 +193,8 @@ def project_dirs():
     for root in ROOTS:
         try:
             for p in root.iterdir():
-                if p.is_dir() and not p.name.startswith((".", "_")):
+                # un dossier de projets rangé dans un autre (~/Projets et ~/Projets/Clients) n'est pas lui-même un projet
+                if p.is_dir() and not p.name.startswith((".", "_")) and p not in ROOTS:
                     out.setdefault(nfc(p.name), p)
         except OSError:
             pass
@@ -288,10 +291,10 @@ def classify_path(p, project, cwd):
     if p.startswith(cl):
         rest = p[len(cl):]
         m = re.search(r"(?:^|/)skills/([^/]+)", rest)
-        if m:
+        if m and not any(ch in m.group(1) for ch in "*?[{$"):     # pas un motif de recherche (« skills/* »)
             return ("skill:" + m.group(1), "skill", m.group(1), None, fname)
         m = re.search(r"(?:^|/)agents/([^/]+?)(?:\.md)?$", rest)
-        if m:
+        if m and not any(ch in m.group(1) for ch in "*?[{$"):
             return ("sub:" + m.group(1), "sub", m.group(1), None, fname)
         if "/memory/" in "/" + rest:
             return ("rule:memory", "rule", "Mémoire", None, fname)
@@ -336,8 +339,10 @@ def classify_path(p, project, cwd):
         # seulement un vrai dossier : pas un motif de recherche (« * ») ni un chemin inventé dans une commande
         if any(ch in label for ch in "*?[{$") or not os.path.isdir(os.path.join(HOME_S, *parts[:depth])):
             return None
+        if Path(HOME_S, *parts[:depth]) in ROOTS:      # le dossier qui range les projets n'est pas un « dossier partagé »
+            return None
         label = nfc(re.sub(r"^\d+\.\s*", "", label))
-        if label.startswith(".") or label in ("Library",):
+        if label.startswith((".", "_")) or label in ("Library", "Applications", "bin"):
             return None
         return ("shared:" + label, "shared", label, None, fname)
     return None
@@ -365,6 +370,20 @@ def bash_paths(cmd, cwd):
         if len(out) >= 6:
             break
     return out
+
+
+BASH_SKIP = re.compile(r"^(#|\(|\{|\w+=|(cd|mkdir|export|set|echo|printf|sleep|source|for|while|if|do|then|else|fi|done|true|wait|exec|time|sudo|test|\[)\b)")
+
+
+def bash_word(cmd):
+    """Une commande sans description : le premier programme qui compte (« cd …; S=…; python3 x.py » -> python3)."""
+    for part in re.split(r"[\n;|]|&&", cmd or ""):
+        part = part.strip()
+        if part and not BASH_SKIP.match(part):
+            word = part.split()[0].strip("\"'").split("/")[-1]
+            if re.match(r"^[A-Za-z][\w.+-]*$", word):
+                return word
+    return "commande"
 
 
 def classify(name, inp, cwd, project):
@@ -404,7 +423,12 @@ def classify(name, inp, cwd, project):
             add("skill:" + sk, "skill", sk, "Skill · " + sk)
     elif name in ("Agent", "Task"):
         typ = str(inp.get("subagent_type") or "general-purpose")
-        add("sub:" + typ, "sub", typ, "Sous-agent · " + str(inp.get("description") or typ)[:60])
+        what = "Sous-agent · " + str(inp.get("description") or typ)[:60]
+        st = structure(project) if project and project != ELSEWHERE else None
+        if st and any(l["id"] == "agent:" + typ for l in st["locals"]):      # agent du projet : il n'est pas à la racine
+            add(None, "local", None, what, {"project": project, "local": "agent:" + typ})
+        else:
+            add("sub:" + typ, "sub", typ, what)
     elif name in ("Read", "Write", "Edit", "MultiEdit", "NotebookEdit", "Glob", "Grep", "LS"):
         verb = {"Read": "Lit", "Glob": "Cherche", "Grep": "Cherche", "LS": "Liste"}.get(name, "Écrit")
         p = inp.get("file_path") or inp.get("notebook_path") or inp.get("path") or ""
@@ -413,7 +437,7 @@ def classify(name, inp, cwd, project):
                 "Lecture" if verb != "Écrit" else "Écriture", f"{verb} {p.split('/')[-1] or p}")
     elif name == "Bash":
         cmd = str(inp.get("command") or "")
-        desc = str(inp.get("description") or cmd.strip().splitlines()[0] if cmd.strip() else "")[:70]
+        desc = str(inp.get("description") or "")[:70] or "Terminal · " + bash_word(cmd)
         add("core:bash", "core", "Terminal", desc)
         seen = set()
         for tok in bash_paths(cmd, cwd):
@@ -940,6 +964,13 @@ class Handler(BaseHTTPRequestHandler):
             f = HERE / ("icon.svg" if u.path == "/favicon.ico" else u.path[1:])
             ct = "application/manifest+json" if f.suffix == ".webmanifest" else "image/svg+xml"
             self.send_body(200, ct, f.read_bytes())
+        elif u.path.startswith("/logos/"):
+            # les vrais logos des outils (fichiers du dossier logos/ uniquement)
+            f = HERE / "logos" / u.path[len("/logos/"):]
+            ctype = {".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp"}.get(f.suffix)
+            if f.resolve().parent != (HERE / "logos").resolve() or not ctype or not f.is_file():
+                return self.send_body(404, "text/plain", b"not found")
+            self.send_body(200, ctype, f.read_bytes())
         elif u.path == "/inventory":
             # tout ce qui est installé : skills de Claude, connecteurs connus, et ce que chaque repo déclare
             names = sorted(n for n in skill_index() if not n.startswith((".", "_")))

@@ -2,9 +2,17 @@
 
 **Qu'est-ce qui tourne, et où ?** Tous tes agents Claude Code sur une seule carte, en direct : lequel travaille, dans quel projet, avec quels outils.
 
-![La Carte mère avec des projets fictifs : à gauche ce que Claude utilise, à droite les projets, et un fil entre les deux](apercu.jpg)
+![La Carte mère avec des projets fictifs : à gauche ce qui est commun à tous les projets, à droite les trois projets au travail, un fil entre les deux, et en bas les projets qui attendent](apercu.jpg)
 
 Je menais huit projets en parallèle, et je ne savais plus ce qui tournait, ni où. Je suis designer : j'avais besoin de le voir. Je l'ai faite pour moi, et parce que ça m'amuse. Si elle peut te servir, prends-la.
+
+## Lire la carte
+
+- **À gauche**, ce qui est commun à tous tes projets : tools, skills, agents, règles et mémoire.
+- **Un fil** relie un outil au projet qui s'en sert. Il s'éteint quand l'agent s'arrête.
+- **Propre au projet** : les skills, agents et règles qui n'existent que là.
+- **En bas**, les projets qui attendent ta réponse, puis ceux au calme.
+- **Un clic sur un projet** l'ouvre : ses conversations, ses derniers gestes, les fichiers touchés. Clair ou sombre, au choix.
 
 ## L'essayer sans l'installer
 
