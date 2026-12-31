@@ -1,5 +1,7 @@
 # Carte mère
 
+**Français** · [English](README.en.md)
+
 **Qu'est-ce qui tourne, et où ?** Tous tes agents Claude Code sur une seule carte, en direct : lequel travaille, dans quel projet, avec quels outils.
 
 ![La Carte mère avec des projets fictifs : à gauche ce qui est commun à tous les projets, à droite les trois projets au travail, un fil entre les deux, et en bas les projets qui attendent](apercu.jpg)
@@ -46,3 +48,5 @@ Colle ce message dans Claude Code :
 ## Licence
 
 [MIT](LICENSE) : tu peux l'utiliser, la modifier et la partager. « Claude » et les logos cités appartiennent à leurs propriétaires. Ce projet n'est pas affilié à Anthropic.
+
+Fait par [Raphaël Meyrou](https://raphael.meyrou.com/fr/), designer IA à Paris. La voir tourner : [la page de la Carte mère](https://raphael.meyrou.com/fr/sandbox/carte-mere/).
