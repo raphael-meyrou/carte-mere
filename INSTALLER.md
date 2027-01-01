@@ -1,5 +1,7 @@
 # Installer la Carte mère
 
+**Français** · [English](INSTALL.en.md)
+
 La Carte mère montre en direct ce que font tes agents Claude Code dans tes projets : à gauche ce qui est commun à tous
 (tools, skills, agents, règles et mémoire), à droite les projets au travail et ce qui n'est qu'à eux, et un fil pour
 chaque outil en service. En bas, les projets qui attendent ta réponse et ceux au calme.
@@ -41,6 +43,7 @@ Dis-moi ce qui a marché ou pas (onglet **Issues**), ça m'aide à finir ces ver
    - **Linux** : dans un terminal, `sh installer-linux.sh`.
 4. Ouvre http://localhost:8765.
 
+**Langue :** la carte suit celle de ton navigateur. Le bouton FR / EN, en haut, la change.
 **Essayer sans tes données :** `python3 demo.py` (Windows : `python demo.py`) dans le dossier, puis http://localhost:8766
 (projets fictifs).
 **Arrêter :** `desinstaller-mac.command`, `desinstaller-windows.cmd` ou `desinstaller-linux.sh`, puis supprime le dossier.

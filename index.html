@@ -47,6 +47,7 @@ svg.i { width: 15px; height: 15px; flex: none; stroke: currentColor; fill: none;
 .pill .d { width: 7px; height: 7px; border-radius: 50%; }
 .icon-btn { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--line); color: var(--mute); flex: none; background: var(--sunk); }
 .icon-btn:hover { color: var(--ink); }
+.icon-btn.lang { font: 600 11px var(--font); }
 
 /* ---------- Plateau ---------- */
 .stage { position: relative; min-height: 0; display: grid; gap: 0;
@@ -521,6 +522,7 @@ svg.i { width: 15px; height: 15px; flex: none; stroke: currentColor; fill: none;
 <header class="top">
   <div class="brand"><img src="/icon.svg" width="28" height="28" alt="" style="border-radius:7px"><h1>Carte mère</h1></div>
   <span class="live" id="live" role="status"><i></i><span>en direct</span></span>
+  <button class="icon-btn lang" id="lang"></button>
   <button class="icon-btn" id="theme" title="Mode clair / sombre" aria-label="Changer de thème"></button>
 </header>
 <main class="stage" id="stage">
@@ -557,16 +559,34 @@ const ICON = {
   pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
   file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
 };
+/* ---------------- Langue ----------------
+   La carte suit la langue du navigateur ; le bouton FR / EN la change, et ?lang=en la force.
+   Tout texte affiché s'écrit tr("en français", "in English"). Les noms venus de server.py restent en français
+   dans les données (ils servent de clés) : word() les traduit au moment de les afficher. */
+const LANG = (() => {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "fr" || q === "en") return q;
+  try { const k = localStorage.getItem("carte-mere-langue"); if (k === "fr" || k === "en") return k; } catch (e) {}
+  return (navigator.language || "fr").toLowerCase().startsWith("fr") ? "fr" : "en";
+})();
+const EN = LANG === "en", tr = (fr, en) => EN ? en : fr;
+const WORDS = { "Navigateur": "Browser", "Mémoire": "Memory", "CLAUDE.md global": "Global CLAUDE.md", "Racine des projets": "Projects folder", "racine": "root",
+  "Google Agenda": "Google Calendar", "Tâches planifiées": "Scheduled tasks", "Registre MCP": "MCP registry", "Simulateur iOS": "iOS Simulator", "Réglages": "Settings",
+  "Sous-agent": "Agent", "commande": "command", "écrit": "written", "lu": "read" };
+const word = s => EN && Object.hasOwn(WORDS, s) ? WORDS[s] : s;
+const nb = (n, one, many = one + "s") => n + " " + (n === 1 ? one : many);      // pluriel anglais
+document.documentElement.lang = LANG;
+
 const ico = (k, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
 const FAM = {
   mcp: { label: "Tools", v: "--mcp", one: "Tool" }, skill: { label: "Skills", v: "--skill", one: "Skill" },
-  sub: { label: "Agents", v: "--sub", one: "Agent" }, rule: { label: "Règles & mémoire", v: "--rule", one: "Règles" },
-  shared: { label: "Partagé", v: "--shared", one: "Dossier partagé" },
+  sub: { label: "Agents", v: "--sub", one: "Agent" }, rule: { label: tr("Règles & mémoire", "Rules & memory"), v: "--rule", one: tr("Règles", "Rules") },
+  shared: { label: tr("Partagé", "Shared"), v: "--shared", one: tr("Dossier partagé", "Shared folder") },
 };
 const FAM_ORDER = ["mcp", "skill", "sub", "rule", "shared"];
 const NOISE = new Set(["rule:transcripts", "rule:plugins", "rule:settings", "core:app", "mcp:Tâches planifiées", "mcp:Terminal"]);
-const MIX = [["read", "Lecture", "--read"], ["write", "Écriture", "--write"], ["term", "Terminal", "--term"], ["web", "Web", "--web"], ["eco", "Écosystème", "--eco"]];
+const MIX = [["read", tr("Lecture", "Read"), "--read"], ["write", tr("Écriture", "Write"), "--write"], ["term", "Terminal", "--term"], ["web", "Web", "--web"], ["eco", tr("Écosystème", "Ecosystem"), "--eco"]];
 const LIVE_S = 15 * 60, NOW_S = 120, HIDDEN = "Ailleurs";
 // une connexion est « active » quand la conversation qui s'en sert est au travail en ce moment : tout ce qu'elle a utilisé
 // (dans les 24 h) est relié, sur la carte comme dans le zoom. Quand elle s'arrête, ses fils disparaissent de la carte.
@@ -579,13 +599,15 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 const now = () => Date.now() / 1000;
 function ago(t) {
   const s = Math.max(0, now() - t);
-  if (s < 45) return "à l'instant";
+  if (s < 45) return tr("à l'instant", "just now");
   if (s < 3600) return Math.round(s / 60) + " min";
   if (s < 86400) return Math.round(s / 3600) + " h";
-  return Math.round(s / 86400) + " j";
+  return Math.round(s / 86400) + tr(" j", " d");
 }
-const hhmm = t => new Date(t * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-const label = n => n === HIDDEN ? "Hors projets" : n;
+const back = t => EN ? (now() - t < 45 ? "just now" : ago(t) + " ago") : "il y a " + ago(t);       // « il y a 3 min », « 3 min ago »
+const span = t => EN && now() - t < 45 ? "under a minute" : ago(t);                                  // une durée, après « waiting »
+const hhmm = t => new Date(t * 1000).toLocaleTimeString(tr("fr-FR", "en-GB"), { hour: "2-digit", minute: "2-digit" });
+const label = n => n === HIDDEN ? tr("Hors projets", "Outside projects") : n;
 function whatOf(e) {
   const w = e.what || e.tool || "";
   const first = w.trim().split(/\s+/)[0] || "";
@@ -828,22 +850,22 @@ function renderEco() {
   const on = id => fz ? !!fz[id] : liveG(id);
   const chip = (id, name, f) => {
     const g = live(id), sel = SEL && SEL.id === id ? " sel" : "";
-    const loc = fileOf(id, name), hint = loc ? " · clic = ouvrir le fichier" : f === "mcp" ? " · géré dans les réglages de Claude" : f === "sub" ? " · intégré à Claude, pas de fichier" : "";
-    if (!g) return loc ? `<button data-k="c:${esc(id)}" class="chip idle" data-locate="${esc(loc)}" data-tip="${esc(name)}|${FAM[f].one} · pas en service en ce moment${hint}"><span>${esc(name)}</span></button>`
-                       : `<span data-k="c:${esc(id)}" class="chip idle" data-tip="${esc(name)}|${FAM[f].one} · pas en service en ce moment${hint}"><span>${esc(name)}</span></span>`;
+    const loc = fileOf(id, name), hint = loc ? tr(" · clic = ouvrir le fichier", " · click to open the file") : f === "mcp" ? tr(" · géré dans les réglages de Claude", " · managed in Claude's settings") : f === "sub" ? tr(" · intégré à Claude, pas de fichier", " · built into Claude, no file") : "";
+    if (!g) return loc ? `<button data-k="c:${esc(id)}" class="chip idle" data-locate="${esc(loc)}" data-tip="${esc(word(name))}|${FAM[f].one} · ${tr("pas en service en ce moment", "not in use right now")}${hint}"><span>${esc(word(name))}</span></button>`
+                       : `<span data-k="c:${esc(id)}" class="chip idle" data-tip="${esc(word(name))}|${FAM[f].one} · ${tr("pas en service en ce moment", "not in use right now")}${hint}"><span>${esc(word(name))}</span></span>`;
     const z = fz && fz[id], hot = z ? z.live : liveG(id), cnt = z ? z.count : g.count;
-    return `<button data-k="c:${esc(id)}" class="chip${isFlashing(id) ? " flash" : ""}${on(id) ? "" : " rest"}${sel}${z ? " forz" : ""}" data-g="${esc(id)}"${loc ? ` data-locate="${esc(loc)}"` : ""} data-tip="${esc(name)}|${FAM[f].one} · ${cnt} appel${cnt > 1 ? "s" : ""}${z ? " dans " + esc(label(SEL.id)) + " (24 h)" : ""} · dernier il y a ${ago(z ? z.last : g.last)}${hint}">${f === "mcp" ? logo(name) : `<i class="fd"></i>`}<span>${esc(name)}</span><em>${cnt}×</em></button>`;
+    return `<button data-k="c:${esc(id)}" class="chip${isFlashing(id) ? " flash" : ""}${on(id) ? "" : " rest"}${sel}${z ? " forz" : ""}" data-g="${esc(id)}"${loc ? ` data-locate="${esc(loc)}"` : ""} data-tip="${esc(word(name))}|${FAM[f].one} · ${tr(`${cnt} appel${cnt > 1 ? "s" : ""}`, nb(cnt, "call"))}${z ? tr(" dans ", " in ") + esc(label(SEL.id)) + " (24 h)" : ""} · ${tr("dernier ", "last ")}${back(z ? z.last : g.last)}${hint}">${f === "mcp" ? logo(name) : `<i class="fd"></i>`}<span>${esc(word(name))}</span><em>${cnt}×</em></button>`;
   };
   const group = (key, f, title, items, icon) => {
     const lv = items.filter(x => live(x.id)), hotN = lv.filter(x => on(x.id)).length, rest = items.filter(x => !live(x.id));
     const isOpen = open_[key];
-    let h = `<div data-k="f:${esc(key)}" class="fam" style="--c:var(${FAM[f].v});--ct:var(${FAM[f].v}-t)"><button class="fam-h" data-sec="${esc(key)}" aria-expanded="${!!isOpen}">${ico(icon || f)}<b>${esc(title)}</b><span class="lv" data-on="${hotN > 0}">${hotN} ${fz ? "ici" : "actif" + (hotN > 1 ? "s" : "")}</span><span class="car" aria-hidden="true">${isOpen ? "−" : "+"}</span></button>`;
+    let h = `<div data-k="f:${esc(key)}" class="fam" style="--c:var(${FAM[f].v});--ct:var(${FAM[f].v}-t)"><button class="fam-h" data-sec="${esc(key)}" aria-expanded="${!!isOpen}">${ico(icon || f)}<b>${esc(title)}</b><span class="lv" data-on="${hotN > 0}">${hotN} ${fz ? tr("ici", "here") : tr("actif" + (hotN > 1 ? "s" : ""), "active")}</span><span class="car" aria-hidden="true">${isOpen ? "−" : "+"}</span></button>`;
     // épinglés : toujours visibles, toujours reliés. Le détail d'un élément se pose par-dessus les suivants : rien n'est poussé, aucun fil ne disparaît
     ORDER.push(...lv.map(x => x.id));
     h += lv.map(x => { const up = !["mcp", "skill"].includes(f), pop = SEL && SEL.kind === "global" && SEL.id === x.id ? popover(A.globs[x.id], up) : ""; return up ? pop + chip(x.id, x.name, f) : chip(x.id, x.name, f) + pop; }).join("");
     if (isOpen) {
-      const q = (FILTER[key] || "").toLowerCase(), shown = rest.filter(x => !q || x.name.toLowerCase().includes(q));
-      h += `${rest.length > 12 ? `<input class="find" data-find="${esc(key)}" placeholder="Chercher dans ${rest.length}…" value="${esc(FILTER[key] || "")}" aria-label="Chercher dans ${esc(title)}">` : ""}<div class="idle-list">${shown.map(x => chip(x.id, x.name, f)).join("") || `<span class="hint">Aucun résultat.</span>`}</div>`;
+      const q = (FILTER[key] || "").toLowerCase(), shown = rest.filter(x => !q || word(x.name).toLowerCase().includes(q));
+      h += `${rest.length > 12 ? `<input class="find" data-find="${esc(key)}" placeholder="${tr("Chercher dans", "Search")} ${rest.length}…" value="${esc(FILTER[key] || "")}" aria-label="${tr("Chercher dans", "Search")} ${esc(title)}">` : ""}<div class="idle-list">${shown.map(x => chip(x.id, x.name, f)).join("") || `<span class="hint">${tr("Aucun résultat.", "No results.")}</span>`}</div>`;
     }
     return h + `</div>`;
   };
@@ -851,12 +873,12 @@ function renderEco() {
   const skills = [...new Set([...INV.skills, ...Object.values(A.globs).filter(g => g.cat === "skill").map(g => g.label)])].sort();
   const subs = [...new Set([...INV.agents, ...Object.values(A.globs).filter(g => g.cat === "sub").map(g => g.label)])];
   const shared = Object.values(A.globs).filter(g => g.cat === "shared");
-  let h = `<div class="claude-h"><span class="cl">${ico("claude")}</span><div><h2 class="ct">Claude</h2><small>Commun à tous mes projets</small></div></div>`;
+  let h = `<div class="claude-h"><span class="cl">${ico("claude")}</span><div><h2 class="ct">Claude</h2><small>${tr("Commun à tous mes projets", "Shared by all my projects")}</small></div></div>`;
   h += group("mcp", "mcp", "Tools", mcp.map(n => ({ id: "mcp:" + n, name: n })));
   h += group("skill", "skill", "Skills", skills.map(n => ({ id: "skill:" + n, name: n })));
   h += group("sub", "sub", "Agents", subs.map(n => ({ id: "sub:" + n, name: n })));
-  h += group("rule", "rule", "Règles & mémoire", [{ id: "rule:claude", name: "CLAUDE.md global" }, { id: "rule:memory", name: "Mémoire" }]);
-  if (shared.length) h += group("shared", "shared", "Dossiers partagés", shared.map(g => ({ id: g.id, name: g.label })));
+  h += group("rule", "rule", FAM.rule.label, [{ id: "rule:claude", name: "CLAUDE.md global" }, { id: "rule:memory", name: "Mémoire" }]);
+  if (shared.length) h += group("shared", "shared", tr("Dossiers partagés", "Shared folders"), shared.map(g => ({ id: g.id, name: g.label })));
   return paint($("#eco"), h);
 }
 // fichier à ouvrir pour un élément de la colonne Claude (null si intégré à Claude : tools, agents de base)
@@ -873,13 +895,13 @@ function popover(sg, up) {
   const users = Object.values(A.links).filter(l => l.g === sg.id).sort((a, b) => b.count - a.count);
   const kind = sg.cat === "skill" ? "skill" : sg.cat === "sub" ? "agent" : sg.id === "rule:memory" ? "memory" : sg.id === "rule:claude" ? "rules" : null;
   return `<div data-k="pop:${esc(sg.id)}" class="pop-at${up ? " up" : ""}"><div class="pop">${users.map(u => `<button class="pu" data-p="${esc(u.p)}">${mono(u.p)}<span>${esc(label(u.p))}</span><em>${u.count}×</em></button>`).join("")}
-    ${kind === "agent" && BUILTIN.has(sg.label) ? `<span class="hint">Agent intégré à Claude : pas de fichier à ouvrir</span>` : kind ? `<button class="btn" data-locate="${kind}|${esc(users[0]?.p || "")}|${esc(sg.label)}">${ico("file")}${kind === "skill" ? "Ouvrir SKILL.md" : "Ouvrir le fichier"}</button>` : `<span class="hint">Tool géré dans les réglages de Claude</span>`}</div></div>`;
+    ${kind === "agent" && BUILTIN.has(sg.label) ? `<span class="hint">${tr("Agent intégré à Claude : pas de fichier à ouvrir", "Built into Claude: no file to open")}</span>` : kind ? `<button class="btn" data-locate="${kind}|${esc(users[0]?.p || "")}|${esc(sg.label)}">${ico("file")}${kind === "skill" ? tr("Ouvrir SKILL.md", "Open SKILL.md") : tr("Ouvrir le fichier", "Open the file")}</button>` : `<span class="hint">${tr("Tool géré dans les réglages de Claude", "Managed in Claude's settings")}</span>`}</div></div>`;
 }
 function spark(r, w = 96, hgt = 18) {
   const bins = 18, span = 3 * 3600, t0 = now() - span, c = new Array(bins).fill(0);
   (r ? r.ts : []).forEach(t => { if (t >= t0) c[Math.min(bins - 1, Math.floor((t - t0) / span * bins))]++; });
   const max = Math.max(1, ...c), bw = w / bins;
-  return `<svg class="spark" width="${w}" height="${hgt}" data-tip="Rythme des 3 dernières heures|une barre = 10 minutes">` + c.map((v, i) => {
+  return `<svg class="spark" width="${w}" height="${hgt}" data-tip="${tr("Rythme des 3 dernières heures|une barre = 10 minutes", "Pace over the last 3 hours|one bar = 10 minutes")}">` + c.map((v, i) => {
     const bh = v ? 4 + Math.sqrt(v / max) * (hgt - 4) : 2;
     const hot = i >= bins - 1 && v;
     return `<rect x="${(i * bw).toFixed(1)}" y="${(hgt - bh).toFixed(1)}" width="${(bw - 1.2).toFixed(1)}" height="${bh.toFixed(1)}" rx="1" fill="${hot ? "var(--live)" : v ? "var(--mute)" : "var(--line)"}" opacity="${v && !hot ? .6 : 1}"/>`;
@@ -887,20 +909,21 @@ function spark(r, w = 96, hgt = 18) {
 }
 const RANK = { busy: 0, waiting: 1, idle: 2 };
 function agentsOf(name) { return AGENTS.filter(a => a.project === name).sort((a, b) => (a.sub - b.sub) || (RANK[a.status] - RANK[b.status])); }
-const MCP_VERB = { create_draft: "prépare un brouillon", "generate-design": "crée un visuel", list_events: "lit l'agenda", fetch: "ouvre un document", search: "cherche un document", get_variable_defs: "lit les couleurs", browser_batch: "navigue sur une page", navigate: "ouvre une page", computer: "agit dans la page", javascript_tool: "inspecte la page", read_page: "lit une page", get_page_text: "lit une page", find: "cherche dans la page", screenshot: "regarde la page", preview_start: "ouvre un aperçu", use_figma: "travaille dans Figma", get_screenshot: "regarde une maquette", get_design_context: "lit une maquette", create_session: "ouvre un fichier Figma" };
-const CMD_VERB = [[/^(cat|sed|head|tail|less|ls|wc|awk|jq|stat|file|diff)$/, "lit des fichiers"], [/^(grep|rg|find|fd|mdfind)$/, "cherche dans les fichiers"], [/^(python3?|node|npx|npm|pnpm|yarn|bun|sh|bash|zsh|make)$/, "lance un script"],
-  [/^git$/, "enregistre avec git"], [/^gh$/, "travaille sur GitHub"], [/^(curl|wget)$/, "interroge une adresse"], [/^(cp|mv|rm|mkdir|touch|chmod|ln|zip|unzip|tar|rsync)$/, "range des fichiers"], [/^(sips|magick|convert|cwebp|ffmpeg|ffprobe)$/, "prépare une image ou une vidéo"], [/^agent-browser$/, "regarde une page"]];
+const MCP_VERB = { create_draft: tr("prépare un brouillon", "writes a draft"), "generate-design": tr("crée un visuel", "makes a visual"), list_events: tr("lit l'agenda", "reads the calendar"), fetch: tr("ouvre un document", "opens a document"), search: tr("cherche un document", "looks for a document"), get_variable_defs: tr("lit les couleurs", "reads the colours"), browser_batch: tr("navigue sur une page", "browses a page"), navigate: tr("ouvre une page", "opens a page"), computer: tr("agit dans la page", "works in the page"), javascript_tool: tr("inspecte la page", "inspects the page"), read_page: tr("lit une page", "reads a page"), get_page_text: tr("lit une page", "reads a page"), find: tr("cherche dans la page", "searches the page"), screenshot: tr("regarde la page", "looks at the page"), preview_start: tr("ouvre un aperçu", "opens a preview"), use_figma: tr("travaille dans Figma", "works in Figma"), get_screenshot: tr("regarde une maquette", "looks at a mockup"), get_design_context: tr("lit une maquette", "reads a mockup"), create_session: tr("ouvre un fichier Figma", "opens a Figma file") };
+const CMD_VERB = [[/^(cat|sed|head|tail|less|ls|wc|awk|jq|stat|file|diff)$/, tr("lit des fichiers", "reads files")], [/^(grep|rg|find|fd|mdfind)$/, tr("cherche dans les fichiers", "searches the files")], [/^(python3?|node|npx|npm|pnpm|yarn|bun|sh|bash|zsh|make)$/, tr("lance un script", "runs a script")],
+  [/^git$/, tr("enregistre avec git", "saves with git")], [/^gh$/, tr("travaille sur GitHub", "works on GitHub")], [/^(curl|wget)$/, tr("interroge une adresse", "calls an address")], [/^(cp|mv|rm|mkdir|touch|chmod|ln|zip|unzip|tar|rsync)$/, tr("range des fichiers", "tidies files")], [/^(sips|magick|convert|cwebp|ffmpeg|ffprobe)$/, tr("prépare une image ou une vidéo", "prepares an image or a video")], [/^agent-browser$/, tr("regarde une page", "looks at a page")]];
 function plain(w) {
   w = String(w || "");
-  if (/^Terminal · /.test(w)) { const c = w.slice(11), v = CMD_VERB.find(([re]) => re.test(c)); return v ? v[1] : "commande : " + c; }
-  let m = w.match(/^Skill · (.+)$/); if (m) return "utilise le skill " + m[1];
+  if (/^Terminal · /.test(w)) { const c = w.slice(11), v = CMD_VERB.find(([re]) => re.test(c)); return v ? v[1] : tr("commande : ", "command: ") + word(c); }
+  let m = w.match(/^Skill · (.+)$/); if (m) return tr("utilise le skill " + m[1], "uses the " + m[1] + " skill");
   m = w.match(/^([^·]+) · ([a-z_-]+)$/);                         // « Navigateur · browser_batch »
-  if (m) { const v = MCP_VERB[m[2]] || m[2].replace(/_/g, " "); return v.toLowerCase().includes(m[1].trim().toLowerCase()) ? v : `${m[1].trim()} : ${v}`; }
-  m = w.match(/^Terminal · (.+)$/); if (m) return "commande : " + m[1];
-  m = w.match(/^Web · (.+)$/); if (m) return "cherche sur le web : " + m[1];
-  m = w.match(/^(?:Sous-agent|Agent) · (.+)$/); if (m) return "lance un agent : " + m[1];
-  m = w.match(/^Lit (.+)$/); if (m) return "lit " + m[1];
-  m = w.match(/^Écrit (.+)$/); if (m) return "écrit " + m[1];
+  if (m) { const v = MCP_VERB[m[2]] || m[2].replace(/_/g, " "); const who = word(m[1].trim()); return v.toLowerCase().includes(who.toLowerCase()) ? v : who + tr(" : ", ": ") + v; }
+  m = w.match(/^Terminal · (.+)$/); if (m) return tr("commande : ", "command: ") + word(m[1]);
+  m = w.match(/^Web · (.+)$/); if (m) return tr("cherche sur le web : ", "searches the web: ") + m[1];
+  m = w.match(/^(?:Sous-agent|Agent) · (.+)$/); if (m) return tr("lance un agent : ", "starts an agent: ") + m[1];
+  m = w.match(/^Lit (.+)$/); if (m) return tr("lit ", "reads ") + m[1];
+  m = w.match(/^Écrit (.+)$/); if (m) return tr("écrit ", "writes ") + m[1];
+  m = EN && w.match(/^(Cherche|Liste) (\S+)$/); if (m) return (m[1] === "Liste" ? "lists " : "searches ") + m[2];
   return w;
 }
 const human0 = w => { const f = (w || "").trim().split(/\s+/)[0] || ""; return /^[^A-ZÀ-Ý]/.test((w || "").trim()) || /[=\/$'"]/.test(f) ? "Terminal · " + (f.split("/").pop() || "commande") : w; };
@@ -908,22 +931,22 @@ const human0 = w => { const f = (w || "").trim().split(/\s+/)[0] || ""; return /
 const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 const human = w => cap(plain(human0(String(w || "").replace(/^Sous-agent\b/, "Agent"))));
 function oneAgent(a) {
-  a = { ...a, what: human(a.what) };
+  a = { ...a, what: human(a.what), title: word(a.title) };
   const waiting = a.status === "waiting";
   // en attente, le titre de la session dit de quoi il s'agit ; au travail, l'action en cours
-  const what = waiting ? a.title : (a.what || "réfléchit…");
-  const t = waiting ? "t'attend depuis " + ago(a.since || a.last) : ago(a.last);
-  const sub = waiting ? (a.said ? "« " + a.said + " »" : "attend ta réponse") : a.title;
-  return `<li data-k="a:${esc(a.key)}" class="ag ${a.status}${a.sub ? " sub" : ""}${!waiting && now() - a.last < 1.3 ? " fresh" : ""}" data-tip="${esc(a.title)}|${esc(waiting ? (a.said || "attend ta réponse") : a.what || "")}"><i class="led"></i><b>${esc(what)}</b><span class="t">${esc(t)}</span><small class="${waiting ? "said" : ""}">${a.sub && !waiting ? ico("sub") : ""}${esc(sub)}</small></li>`;
+  const what = waiting ? a.title : (a.what || tr("réfléchit…", "thinking…"));
+  const t = waiting ? tr("t'attend depuis ", "waiting for ") + span(a.since || a.last) : ago(a.last);
+  const sub = waiting ? (a.said ? tr("« " + a.said + " »", "“" + a.said + "”") : tr("attend ta réponse", "waiting for your reply")) : a.title;
+  return `<li data-k="a:${esc(a.key)}" class="ag ${a.status}${a.sub ? " sub" : ""}${!waiting && now() - a.last < 1.3 ? " fresh" : ""}" data-tip="${esc(a.title)}|${esc(waiting ? (a.said || tr("attend ta réponse", "waiting for your reply")) : a.what || "")}"><i class="led"></i><b>${esc(what)}</b><span class="t">${esc(t)}</span><small class="${waiting ? "said" : ""}">${a.sub && !waiting ? ico("sub") : ""}${esc(sub)}</small></li>`;
 }
 // ceux qui travaillent d'abord ; les autres tiennent sur une ligne, qui dit combien t'attendent
 function agentLines(name, max = 3) {
   const ags = agentsOf(name), busy = ags.filter(a => a.status === "busy"), wait = ags.filter(a => !a.sub && a.status === "waiting");
   const shown = busy.slice(0, max), more = busy.length - shown.length;
-  const rest = [more ? `+ ${more} autre${more > 1 ? "s" : ""} au travail` : "", wait.length ? `${wait.length} t'attend${wait.length > 1 ? "ent" : ""}` : ""].filter(Boolean);
+  const rest = [more ? tr(`+ ${more} autre${more > 1 ? "s" : ""} au travail`, `+ ${more} more at work`) : "", wait.length ? tr(`${wait.length} t'attend${wait.length > 1 ? "ent" : ""}`, `${wait.length} waiting for you`) : ""].filter(Boolean);
   return shown.map(oneAgent).join("") + (rest.length ? `<li data-k="a:rest" class="ag rest" data-tip="${esc(rest.join(" · "))}|${esc((wait.length ? wait : busy.slice(max)).map(a => a.title).join(" · "))}">${wait.length ? `<i class="led"></i>` : "<i></i>"}<small>${rest.join(" · ")}</small></li>` : "");
 }
-const BADGE = { busy: "travaille", waiting: "t'attend", recent: "actif il y a peu" };
+const BADGE = { busy: tr("travaille", "working"), waiting: tr("t'attend", "waiting for you"), recent: tr("actif il y a peu", "active recently") };
 
 const REPO_PAL = ["#2a9d8f", "#d0537a", "#9c6b3c", "#1f9fbf", "#64748b", "#b45309", "#0f766e", "#be185d"];
 function repoColor(n) { if (n === HIDDEN) return "#8a877d"; const i = PROJECTS.indexOf(n); return REPO_PAL[(i < 0 ? 0 : i) % REPO_PAL.length]; }
@@ -938,7 +961,7 @@ function claudeCount(n) {
   const g = new Set(), loc = new Set();
   for (const e of inWin()) if (e.project === n && (!OPEN || OPEN.has(e.parent || e.agent))) { if (isGlobal(e)) g.add(e.tgt); else { const o = ownOf(e); if (o) loc.add(o); } }
   const tot = g.size + loc.size;
-  return tot ? `<span class="cc" data-tip="${tot} élément${tot > 1 ? "s" : ""} de Claude utilisé${tot > 1 ? "s" : ""} (24 h)|${g.size} tool${g.size > 1 ? "s" : ""}, skill${g.size > 1 ? "s" : ""} ou agent${g.size > 1 ? "s" : ""} glob${g.size > 1 ? "aux" : "al"} · ${loc.size} élément${loc.size > 1 ? "s" : ""} du projet">${ico("claude")}${tot}</span>` : "";
+  return tot ? `<span class="cc" data-tip="${tr(`${tot} élément${tot > 1 ? "s" : ""} de Claude utilisé${tot > 1 ? "s" : ""} (24 h)|${g.size} tool${g.size > 1 ? "s" : ""}, skill${g.size > 1 ? "s" : ""} ou agent${g.size > 1 ? "s" : ""} glob${g.size > 1 ? "aux" : "al"} · ${loc.size} élément${loc.size > 1 ? "s" : ""} du projet`, `${nb(tot, "Claude item")} used (24 h)|${nb(g.size, "shared tool, skill or agent", "shared tools, skills or agents")} · ${loc.size} from the project`)}">${ico("claude")}${tot}</span>` : "";
 }
 // au téléphone, la colonne Claude ne tient pas : chaque carte au travail montre elle-même les outils dont elle se sert
 const inUse = n => `<span class="use" aria-hidden="true">${Object.values(A.links).filter(l => l.p === n && l.live && A.globs[l.g].cat === "mcp").slice(0, 3).map(l => `<i data-k="u:${esc(l.g)}">${logo(A.globs[l.g].label)}</i>`).join("")}</span>`;
@@ -963,30 +986,30 @@ function renderRepos() {
   const need = busyN.map(n => Math.max(Object.values(A.links).filter(l => l.p === n && l.live).length, Math.min(OWN_MAX, ((STRUCT[n] || {}).locals || []).length), 2 * Math.min(3, agentsOf(n).filter(a => a.status === "busy").length)));
   let slots = 12; while (slots > 3 && need.reduce((t, k) => t + Math.min(k, slots), 0) > lines) slots--;
   const pins = n => { const all = Object.values(A.links).filter(l => l.p === n && l.live), keep = all.length > slots ? new Set([...all].sort((a, b) => b.count - a.count || (a.g < b.g ? -1 : 1)).slice(0, slots - 1)) : new Set(all), rest = all.filter(l => !keep.has(l));
-    return pinList([...keep], n) + (rest.length ? `<span data-k="p:+" class="gtag pin plus${rest.some(l => isFlashing("w:" + n + "|" + l.g)) ? " flash" : ""}" data-rest="${esc(n)}" data-tip="${rest.length} autre${rest.length > 1 ? "s" : ""} en service|${esc(rest.map(l => A.globs[l.g].label).join(", "))}" style="--c:var(--faint-t)"><b>+ ${rest.length}<i> autre${rest.length > 1 ? "s" : ""}</i></b></span>` : `${all.length ? "" : `<span class="nil">rien de Claude</span>`}`); };
+    return pinList([...keep], n) + (rest.length ? `<span data-k="p:+" class="gtag pin plus${rest.some(l => isFlashing("w:" + n + "|" + l.g)) ? " flash" : ""}" data-rest="${esc(n)}" data-tip="${tr(`${rest.length} autre${rest.length > 1 ? "s" : ""} en service`, `${rest.length} more in use`)}|${esc(rest.map(l => word(A.globs[l.g].label)).join(", "))}" style="--c:var(--faint-t)"><b>+ ${rest.length}<i>${tr(` autre${rest.length > 1 ? "s" : ""}`, " more")}</i></b></span>` : `${all.length ? "" : `<span class="nil">${tr("rien de Claude", "nothing from Claude")}</span>`}`); };
   const pinList = (list, n) => list.sort((a, b) => ORDER.indexOf(a.g) - ORDER.indexOf(b.g)).map(l => { const g = A.globs[l.g];
-    return `<span data-k="p:${esc(l.g)}" class="gtag pin${isFlashing("w:" + n + "|" + l.g) ? " flash" : ""}" data-g="${esc(l.g)}" data-w="${esc(n + "|" + l.g)}" data-tip="${esc(g.label)}|${FAM[g.cat].one} · ${l.count} appel${l.count > 1 ? "s" : ""} dans ${esc(label(n))} (24 h)" style="--c:var(${FAM[g.cat].v})">${g.cat === "mcp" ? logo(g.label) : ico(g.cat)}<b>${esc(g.label)}</b></span>`; }).join("");
-  const open = (n, cls, inside) => `<article data-k="r:${esc(n)}" class="${cls} st-${st[n]}" data-p="${esc(n)}" tabindex="0" role="button" aria-label="Ouvrir ${esc(label(n))}" style="--rc:${repoColor(n)}"><i class="port${isFlashing("port:" + n) ? " flash" : ""}" data-port="${esc(n)}"></i>${inside}</article>`;
+    return `<span data-k="p:${esc(l.g)}" class="gtag pin${isFlashing("w:" + n + "|" + l.g) ? " flash" : ""}" data-g="${esc(l.g)}" data-w="${esc(n + "|" + l.g)}" data-tip="${esc(word(g.label))}|${FAM[g.cat].one} · ${tr(`${l.count} appel${l.count > 1 ? "s" : ""} dans`, nb(l.count, "call") + " in")} ${esc(label(n))} (24 h)" style="--c:var(${FAM[g.cat].v})">${g.cat === "mcp" ? logo(g.label) : ico(g.cat)}<b>${esc(word(g.label))}</b></span>`; }).join("");
+  const open = (n, cls, inside) => `<article data-k="r:${esc(n)}" class="${cls} st-${st[n]}" data-p="${esc(n)}" tabindex="0" role="button" aria-label="${tr("Ouvrir", "Open")} ${esc(label(n))}" style="--rc:${repoColor(n)}"><i class="port${isFlashing("port:" + n) ? " flash" : ""}" data-port="${esc(n)}"></i>${inside}</article>`;
   const work = n => {
     const r = A.repos[n] || R0;
-    const tags = Object.keys(r.touches).map(o => `<span data-k="o:${esc(o)}" class="tag" style="--c:var(--shared)" data-tip="Touche aussi ${esc(label(o))}|${r.touches[o]} fichier${r.touches[o] > 1 ? "s" : ""} lus ou écrits dans ce projet">→ ${esc(label(o))}</span>`).join("");
+    const tags = Object.keys(r.touches).map(o => `<span data-k="o:${esc(o)}" class="tag" style="--c:var(--shared)" data-tip="${tr("Touche aussi", "Also touches")} ${esc(label(o))}|${tr(`${r.touches[o]} fichier${r.touches[o] > 1 ? "s" : ""} lus ou écrits dans ce projet`, nb(r.touches[o], "file") + " read or written in that project")}">→ ${esc(label(o))}</span>`).join("");
     return open(n, "card", `${head(n, r, tags ? `<div class="tags">${tags}</div>` : "")}<div class="plug"><div class="pins">${pins(n)}</div><ul class="agents">${agentLines(n)}</ul><div class="own${((STRUCT[n] || {}).locals || []).length ? "" : " bare"}">${own(n, r)}</div></div>`);
   };
   // ce qui n'existe que dans ce projet : ses skills, ses agents, ses règles. Allumé quand son agent s'en sert
   const KIND = { skill: "skill", agent: "sub", rules: "rule" };
   const own = (n, r) => {
     const all = (STRUCT[n] || {}).locals || [], ord = Object.keys(KIND), used = l => l.kind === "rules" ? 3 : (r.ownLive || {})[l.id] ? 2 : r.locals[l.id] ? 1 : 0;
-    if (!all.length) return n === HIDDEN ? "" : `<span class="nil">rien de propre</span>`;
+    if (!all.length) return n === HIDDEN ? "" : `<span class="nil">${tr("rien de propre", "nothing of its own")}</span>`;
     // beaucoup de skills dans un projet : ceux qui servent d'abord, les autres comptés
     const room = Math.min(OWN_MAX, slots), must = all.filter(l => used(l) > 1).length, keep = all.length > room ? [...all].sort((x, y) => used(y) - used(x)).slice(0, Math.max(room - 1, Math.min(must, slots - 1))) : [...all], rest = all.length - keep.length;
-    return keep.sort((x, y) => ord.indexOf(x.kind) - ord.indexOf(y.kind)).map(l => ownPin(n, r, l)).join("") + (rest ? `<span data-k="n:+" class="pin mine plus" data-tip="${rest} autre${rest > 1 ? "s" : ""} propre${rest > 1 ? "s" : ""} à ce projet|ouvrir le projet pour les voir" style="--c:var(--faint-t)"><b>+ ${rest} autre${rest > 1 ? "s" : ""}</b></span>` : "");
+    return keep.sort((x, y) => ord.indexOf(x.kind) - ord.indexOf(y.kind)).map(l => ownPin(n, r, l)).join("") + (rest ? `<span data-k="n:+" class="pin mine plus" data-tip="${tr(`${rest} autre${rest > 1 ? "s" : ""} propre${rest > 1 ? "s" : ""} à ce projet|ouvrir le projet pour les voir`, `${rest} more in this project only|open the project to see them`)}" style="--c:var(--faint-t)"><b>+ ${rest} ${tr(`autre${rest > 1 ? "s" : ""}`, "more")}</b></span>` : "");
   };
   const ownPin = (n, r, l) => { const f = KIND[l.kind], on = l.kind === "rules" || (r.ownLive || {})[l.id];
-    return `<span data-k="n:${esc(l.id)}" class="pin mine${on ? " on" : ""}${isFlashing("o:" + n + "|" + l.id) ? " flash" : ""}" data-tip="${esc(l.label)}|${FAM[f].one} propre à ce projet" style="--c:var(${FAM[f].v})">${ico(f)}<b>${esc(l.label)}</b></span>`; };
+    return `<span data-k="n:${esc(l.id)}" class="pin mine${on ? " on" : ""}${isFlashing("o:" + n + "|" + l.id) ? " flash" : ""}" data-tip="${esc(l.label)}|${FAM[f].one}${tr(" propre à ce projet", " · this project only")}" style="--c:var(${FAM[f].v})">${ico(f)}<b>${esc(l.label)}</b></span>`; };
   // un agent qui a fini : la même étiquette que dans la vraie carte, sur une ligne
   // sa question se lit au survol
-  const wait = n => { const a = agentsOf(n).filter(x => x.status === "waiting"); return open(n, "row", `<span class="ask-tip" data-tip="${esc(a[0]?.title)} · ${ago(a[0]?.since || a[0]?.last || 0)}|${esc(a[0]?.said || "attend ta réponse")}"></span>${mono(n)}<b>${esc(label(n))}</b><span class="spacer"></span><span class="badge waiting">${a.length > 1 ? a.length + " t'attendent" : BADGE.waiting}</span>`); };
-  const quiet = n => { const r = A.repos[n]; return open(n, "row", `${mono(n)}<b>${esc(label(n))}</b><span class="spacer"></span><span class="when">${st[n] === "recent" ? "actif il y a peu" : st[n] === "sleep" ? "rien depuis 24 h" : `${"<i>en </i>pause<i> depuis</i> "}${ago(r ? r.last : 0)}`}</span>`); };
+  const wait = n => { const a = agentsOf(n).filter(x => x.status === "waiting"); return open(n, "row", `<span class="ask-tip" data-tip="${esc(a[0]?.title)} · ${ago(a[0]?.since || a[0]?.last || 0)}|${esc(a[0]?.said || tr("attend ta réponse", "waiting for your reply"))}"></span>${mono(n)}<b>${esc(label(n))}</b><span class="spacer"></span><span class="badge waiting">${a.length > 1 ? a.length + tr(" t'attendent", " waiting for you") : BADGE.waiting}</span>`); };
+  const quiet = n => { const r = A.repos[n]; return open(n, "row", `${mono(n)}<b>${esc(label(n))}</b><span class="spacer"></span><span class="when">${st[n] === "recent" ? BADGE.recent : st[n] === "sleep" ? tr("rien depuis 24 h", "nothing for 24 h") : `${tr("<i>en </i>pause<i> depuis</i> ", "paused<i> for</i> ")}${ago(r ? r.last : 0)}`}</span>`); };
   // celui qui attend depuis le plus longtemps est en haut ; un nouveau prend la suite, en bas
   const since = n => (agentsOf(n).find(x => x.status === "waiting") || {}).since || 0;
   const last = l => [...l].sort((a, b) => (a === HIDDEN) - (b === HIDDEN));       // « Hors projets » ferme toujours la marche
@@ -1001,9 +1024,9 @@ function renderRepos() {
   let room = W - 84, fit = 0; if (seen.reduce((t, n) => t + wide(n), 0) > room) { room -= 96; for (const n of seen) { room -= wide(n); if (room < 0) break; fit++; } } else fit = seen.length;
   // fenêtre basse : la place va aux projets au travail, ceux au calme tiennent dans le bouton
   const few = showAll.q ? seen : low ? [] : seen.slice(0, Math.max(1, fit)), more = seen.length - few.length;
-  let h = `<section class="col work" data-k="col:work"><h2><i></i>Au travail<b>${busyL.length}</b></h2><span class="own-h">Propre au projet</span>${busyL.map(work).join("") || `<p class="none" data-k="none:work">Personne ne travaille</p>`}</section>`
+  let h = `<section class="col work" data-k="col:work"><h2><i></i>${tr("Au travail", "At work")}<b>${busyL.length}</b></h2><span class="own-h">${tr("Propre au projet", "This project only")}</span>${busyL.map(work).join("") || `<p class="none" data-k="none:work">${tr("Personne ne travaille", "Nobody is working")}</p>`}</section>`
     + (waitL.length ? `<section class="quiet" data-k="w">${waitL.map(wait).join("")}</section>` : "")
-    + (seen.length ? `<section class="quiet${showAll.q ? " all" : ""}" data-k="q">${few.length ? "<h2>Au calme</h2>" : ""}${few.map(quiet).join("")}${more || showAll.q ? `<button class="others" data-k="q:+" data-more="q" aria-expanded="${!!showAll.q}">${showAll.q ? "Replier" : few.length ? `+ ${more} autre${more > 1 ? "s" : ""}` : `${more} au calme`}</button>` : ""}</section>` : "");
+    + (seen.length ? `<section class="quiet${showAll.q ? " all" : ""}" data-k="q">${few.length ? `<h2>${tr("Au calme", "Quiet")}</h2>` : ""}${few.map(quiet).join("")}${more || showAll.q ? `<button class="others" data-k="q:+" data-more="q" aria-expanded="${!!showAll.q}">${showAll.q ? tr("Replier", "Show less") : few.length ? `+ ${more} ${tr(`autre${more > 1 ? "s" : ""}`, "more")}` : `${more} ${tr("au calme", "quiet")}`}</button>` : ""}</section>` : "");
   return paint($("#repos"), h);
 }
 
@@ -1035,7 +1058,7 @@ function agentsToday(n) {
   const rank = { busy: 0, waiting: 1 };
   return Object.values(by).filter(a => !OPEN || OPEN.has(a.key)).map(a => {
     const L = live[a.key] || {};
-    return { ...a, said: L.said || "", status: L.status || "done", what: human(L.what || ""), title: L.title || TITLES[a.key] || TITLES[a.key.slice(0, 8)] || "Session", since: L.since,
+    return { ...a, said: L.said || "", status: L.status || "done", what: human(L.what || ""), title: word(L.title) || TITLES[a.key] || TITLES[a.key.slice(0, 8)] || "Session", since: L.since,
       subN: Object.keys(a.subs).length, subLive: AGENTS.filter(x => x.parent === a.key) };
   }).sort((x, y) => (rank[x.status] ?? 2) - (rank[y.status] ?? 2) || (x.status === "busy" ? (x.key < y.key ? -1 : 1) : y.last - x.last));   // ceux qui travaillent gardent leur place
 }
@@ -1050,55 +1073,55 @@ function zoomView(n, names, st) {
   const locOf = id => (S.locals || []).find(l => l.id === id) || { id, label: id.split(":").pop(), kind: id.startsWith("agent:") ? "agent" : "skill" };
   const wrote = []; const seen = new Set();
   const day = inWin().filter(e => e.project === n), crew = new Set(day.map(e => e.parent || e.agent)).size;      // toute la journée, conversations fermées comprises
-  const moves = log => log.length ? `<div class="log"><h5>Derniers gestes</h5><ol>${log.sort((x, y) => y.ts - x.ts).slice(0, 6).map(g => `<li data-k="l:${esc(g.id)}"><time>${hhmm(g.ts)}</time><span>${esc(g.what)}</span></li>`).join("")}</ol></div>` : "";
+  const moves = log => log.length ? `<div class="log"><h5>${tr("Derniers gestes", "Latest actions")}</h5><ol>${log.sort((x, y) => y.ts - x.ts).slice(0, 6).map(g => `<li data-k="l:${esc(g.id)}"><time>${hhmm(g.ts)}</time><span>${esc(g.what)}</span></li>`).join("")}</ol></div>` : "";
   day.filter(e => e.hit && e.hit.file && e.hit.project === n).map(e => ({ file: e.hit.file, path: e.path, ts: e.ts, how: /^(Write|Edit|MultiEdit|NotebookEdit)$/.test(e.tool) ? "écrit" : e.tool === "Bash" ? "terminal" : "lu" })).filter(f => !/[*?{]/.test(f.file) && (f.how !== "terminal" || /\.\w+$/.test(f.file))).sort((a, b) => b.ts - a.ts).forEach(f => { if (!seen.has(f.file) && wrote.length < 8) { seen.add(f.file); wrote.push(f); } });
   const turn = { waiting: 0, busy: 1 };
   const others = names.filter(x => x !== n && (x !== HIDDEN || A.repos[x])).sort((a, b) => (turn[st[a]] ?? 2) - (turn[st[b]] ?? 2));
 
   const branch = a => {
     const w = a.status === "waiting", busy = a.status === "busy";
-    const state = w ? `<span class="st w">t'attend</span>` : busy ? `<span class="st b">au travail</span>` : `<span class="st d">en pause</span>`;
+    const state = w ? `<span class="st w">${BADGE.waiting}</span>` : busy ? `<span class="st b">${tr("au travail", "at work")}</span>` : `<span class="st d">${tr("en pause", "paused")}</span>`;
     const globs = Object.entries(a.globs).sort((x, y) => ORDER.indexOf(x[0]) - ORDER.indexOf(y[0])).map(([id, v]) => {
       const g = A.globs[id] || { cat: id.split(":")[0], label: id.split(":").slice(1).join(":") };
       const loc = id === "rule:memory" ? "memory||" : fileOf(id, g.label), fl = loc ? loc.replace("||", "|" + n + "|") : "";
-      return `<span class="gtag${loc ? " clic" : ""}" data-g="${esc(id)}" data-live="${v.live ? 1 : 0}"${loc ? ` data-locate="${esc(fl)}" role="button" tabindex="0" data-tip="${esc(g.label)}|clic = ouvrir le fichier"` : ""} style="--c:var(${(FAM[g.cat] || FAM.shared).v})">${g.cat === "mcp" ? logo(g.label) : ico(g.cat in FAM ? g.cat : "shared")}<span class="nm">${esc(g.label)}</span><em>${v.count}×</em></span>`;
+      return `<span class="gtag${loc ? " clic" : ""}" data-g="${esc(id)}" data-live="${v.live ? 1 : 0}"${loc ? ` data-locate="${esc(fl)}" role="button" tabindex="0" data-tip="${esc(word(g.label))}|${tr("clic = ouvrir le fichier", "click to open the file")}"` : ""} style="--c:var(${(FAM[g.cat] || FAM.shared).v})">${g.cat === "mcp" ? logo(g.label) : ico(g.cat in FAM ? g.cat : "shared")}<span class="nm">${esc(word(g.label))}</span><em>${v.count}×</em></span>`;
     }).join("");
     ZUSE[a.key] = Object.entries(a.locs).map(([id, v]) => ({ id, live: !!v.live }));
     const dt = Object.values(a.dirs).reduce((t, v) => t + v.count, 0) || 1;
     const dirs = Object.entries(a.dirs).sort((x, y) => y[1].count - x[1].count).slice(0, 3);
     return `<div data-k="br:${esc(a.key)}" class="br st-${a.status}" data-br="${esc(a.key)}">
-      <div class="br-h"><i class="led"></i><b>${esc(a.title)}</b>${state}<span class="spacer"></span><em>${w ? "depuis " + ago(a.since || a.last) : busy ? ago(a.last) : "il y a " + ago(a.last)}</em></div>
+      <div class="br-h"><i class="led"></i><b>${esc(a.title)}</b>${state}<span class="spacer"></span><em>${w ? tr("depuis ", "for ") + span(a.since || a.last) : busy ? ago(a.last) : back(a.last)}</em></div>
       ${w && a.said ? `<div class="br-said">${esc(a.said)}</div>` : ""}
-      <div class="br-body"><div class="br-uses">${globs}${!globs && !Object.keys(a.locs).length ? `<span class="hint">rien de Claude</span>` : ""}</div><div class="br-main">${busy && a.what ? `<div class="br-now">${esc(a.what)}</div>` : ""}
-      ${dirs.length ? `<div class="dirs2">${dirs.map(([id, v]) => `<button data-locate="block|${esc(n)}|${esc(id)}" title="ouvrir"><span>${esc(blk(id).label)}</span><i><b style="width:${Math.max(6, v.count / dt * 100)}%"></b></i></button>`).join("")}</div>` : ""}
+      <div class="br-body"><div class="br-uses">${globs}${!globs && !Object.keys(a.locs).length ? `<span class="hint">${tr("rien de Claude", "nothing from Claude")}</span>` : ""}</div><div class="br-main">${busy && a.what ? `<div class="br-now">${esc(a.what)}</div>` : ""}
+      ${dirs.length ? `<div class="dirs2">${dirs.map(([id, v]) => `<button data-locate="block|${esc(n)}|${esc(id)}" title="${tr("ouvrir", "open")}"><span>${esc(word(blk(id).label))}</span><i><b style="width:${Math.max(6, v.count / dt * 100)}%"></b></i></button>`).join("")}</div>` : ""}
       </div></div>
       ${moves(a.log)}
-      ${a.subN ? `<div class="br-sub">↳ ${a.subN} agent${a.subN > 1 ? "s" : ""} secondaire${a.subN > 1 ? "s" : ""} lancé${a.subN > 1 ? "s" : ""}${a.subLive.length ? " · " + a.subLive.length + " en cours" : ""}</div>` : ""}
+      ${a.subN ? `<div class="br-sub">↳ ${tr(`${a.subN} agent${a.subN > 1 ? "s" : ""} secondaire${a.subN > 1 ? "s" : ""} lancé${a.subN > 1 ? "s" : ""}`, nb(a.subN, "sub-agent") + " started")}${a.subLive.length ? " · " + a.subLive.length + tr(" en cours", " running") : ""}</div>` : ""}
     </div>`;
   };
 
   return `<article class="zoom st-${s}" data-z="${esc(n)}" style="--rc:${repoColor(n)}">
     <div class="head">${mono(n)}<h3>${esc(label(n))}</h3>${BADGE[s] ? `<span class="badge ${s}"><i class="d"></i>${BADGE[s]}</span>` : ""}
-      <span class="when">24 dernières heures · ${r.calls} actions</span><span class="spacer"></span>
-      ${n !== HIDDEN ? `<button class="btn" data-locate="repo|${esc(n)}|">${ico("folder")}Ouvrir le dossier</button>` : ""}
-      <button class="icon-btn" id="close" title="Fermer (Échap)" aria-label="Fermer">${ico("x")}</button></div>
+      <span class="when">${tr("24 dernières heures", "Last 24 hours")} · ${tr(r.calls + " actions", nb(r.calls, "action"))}</span><span class="spacer"></span>
+      ${n !== HIDDEN ? `<button class="btn" data-locate="repo|${esc(n)}|">${ico("folder")}${tr("Ouvrir le dossier", "Open the folder")}</button>` : ""}
+      <button class="icon-btn" id="close" title="${tr("Fermer (Échap)", "Close (Esc)")}" aria-label="${tr("Fermer", "Close")}">${ico("x")}</button></div>
     <div class="zbody">
       <div class="tree2">
-        <button class="root" ${rules ? `data-locate="rules|${esc(n)}|"` : ""} data-tip="${rules ? "CLAUDE.md|les règles de ce projet, chargées par chaque agent · clic = ouvrir" : "Pas de CLAUDE.md|ce projet n'a pas de règles propres"}">
-          <span class="root-ic">${ico("claude")}</span><span><b>Claude dans ${esc(label(n))}</b><small>${rules ? "suit le CLAUDE.md du projet" : "sans règles propres"} · ${crew} agent${crew > 1 ? "s" : ""} en 24 h</small></span>
+        <button class="root" ${rules ? `data-locate="rules|${esc(n)}|"` : ""} data-tip="${rules ? tr("CLAUDE.md|les règles de ce projet, chargées par chaque agent · clic = ouvrir", "CLAUDE.md|this project's rules, loaded by every agent · click to open") : tr("Pas de CLAUDE.md|ce projet n'a pas de règles propres", "No CLAUDE.md|this project has no rules of its own")}">
+          <span class="root-ic">${ico("claude")}</span><span><b>${tr("Claude dans", "Claude in")} ${esc(label(n))}</b><small>${rules ? tr("suit le CLAUDE.md du projet", "follows the project's CLAUDE.md") : tr("sans règles propres", "no rules of its own")} · ${tr(`${crew} agent${crew > 1 ? "s" : ""} en 24 h`, nb(crew, "agent") + " in 24 h")}</small></span>
         </button>
-        <div class="branches">${shown.map(branch).join("") || `<p class="empty">Aucune conversation ouverte n'a travaillé ici en 24 h.</p>${day.length ? `<div class="br past">${moves(day.filter(e => /:0$/.test(e.id)).map(e => ({ id: e.id, ts: e.ts, what: human(whatOf(e)) })))}</div>` : ""}`}
-          ${hidden > 0 ? `<p class="hint" style="padding-left:6px">+ ${hidden} autre${hidden > 1 ? "s" : ""} session${hidden > 1 ? "s" : ""} ouverte${hidden > 1 ? "s" : ""}</p>` : ""}</div>
+        <div class="branches">${shown.map(branch).join("") || `<p class="empty">${tr("Aucune conversation ouverte n'a travaillé ici en 24 h.", "No open conversation has worked here in the last 24 h.")}</p>${day.length ? `<div class="br past">${moves(day.filter(e => /:0$/.test(e.id)).map(e => ({ id: e.id, ts: e.ts, what: human(whatOf(e)) })))}</div>` : ""}`}
+          ${hidden > 0 ? `<p class="hint" style="padding-left:6px">+ ${tr(`${hidden} autre${hidden > 1 ? "s" : ""} session${hidden > 1 ? "s" : ""} ouverte${hidden > 1 ? "s" : ""}`, nb(hidden, "more open session"))}</p>` : ""}</div>
       </div>
       <aside class="zside2">
         ${repoColumn(n, S, shown)}
-        <h5 class="zh" style="margin-top:16px">${ico("file")}Fichiers touchés · 24 h</h5>
-        <ul class="files">${wrote.map(f => `<li><button ${f.path ? `data-open="${esc(f.path)}"` : ""} data-tip="${esc(f.file)}|${f.how === "écrit" ? "écrit par un agent" : f.how === "terminal" ? "utilisé par une commande de terminal" : "lu par un agent"} · ${ago(f.ts)}">${ico(f.how === "écrit" ? "pencil" : f.how === "terminal" ? "pulse" : "file")}<span><b>${esc(f.file)}</b><small>${f.how}</small></span><em>${ago(f.ts)}</em></button></li>`).join("") || `<li class="empty">Aucun fichier suivi en 24 h.</li>`}</ul>
+        <h5 class="zh" style="margin-top:16px">${ico("file")}${tr("Fichiers touchés", "Files touched")} · 24 h</h5>
+        <ul class="files">${wrote.map(f => `<li><button ${f.path ? `data-open="${esc(f.path)}"` : ""} data-tip="${esc(f.file)}|${f.how === "écrit" ? tr("écrit par un agent", "written by an agent") : f.how === "terminal" ? tr("utilisé par une commande de terminal", "used by a terminal command") : tr("lu par un agent", "read by an agent")} · ${ago(f.ts)}">${ico(f.how === "écrit" ? "pencil" : f.how === "terminal" ? "pulse" : "file")}<span><b>${esc(f.file)}</b><small>${word(f.how)}</small></span><em>${ago(f.ts)}</em></button></li>`).join("") || `<li class="empty">${tr("Aucun fichier suivi en 24 h.", "No files tracked in the last 24 h.")}</li>`}</ul>
       </aside>
     </div>
-    <div class="zleg"><span><i class="ledm"></i>travaille</span><span><i class="ledw"></i>t'attend</span><span>${mono(n)} propre au projet</span><span><svg width="24" height="6" aria-hidden="true"><path class="wire on" d="M0 3H24" stroke="var(--ink)" stroke-width="2"/></svg>lumière qui défile : en ce moment</span><span><svg width="24" height="6" aria-hidden="true"><path class="wire past" d="M1 3H23" stroke="var(--ink)" stroke-width="2"/></svg>trait pâle : plus tôt (24 h)</span></div>
+    <div class="zleg"><span><i class="ledm"></i>${BADGE.busy}</span><span><i class="ledw"></i>${BADGE.waiting}</span><span>${mono(n)} ${tr("propre au projet", "this project only")}</span><span><svg width="24" height="6" aria-hidden="true"><path class="wire on" d="M0 3H24" stroke="var(--ink)" stroke-width="2"/></svg>${tr("lumière qui défile : en ce moment", "moving light: right now")}</span><span><svg width="24" height="6" aria-hidden="true"><path class="wire past" d="M1 3H23" stroke="var(--ink)" stroke-width="2"/></svg>${tr("trait pâle : plus tôt (24 h)", "pale line: earlier (24 h)")}</span></div>
   </article>
-  <div class="sleep"><span>Autres projets</span>${others.map(o => `<button class="ghost st-${st[o]}" data-p="${esc(o)}" data-tip="${esc(label(o))}|${st[o] === "waiting" ? "t'attend" : st[o] === "busy" ? "au travail" : st[o] === "recent" ? "actif il y a peu" : "en pause depuis " + ago((A.repos[o] || {}).last || 0)}">${["busy", "waiting"].includes(st[o]) ? `<i class="dot st-${st[o]}"></i>` : ""}${mono(o)}<span>${esc(label(o))}</span></button>`).join("")}</div>`;
+  <div class="sleep"><span>${tr("Autres projets", "Other projects")}</span>${others.map(o => `<button class="ghost st-${st[o]}" data-p="${esc(o)}" data-tip="${esc(label(o))}|${st[o] === "waiting" ? BADGE.waiting : st[o] === "busy" ? tr("au travail", "at work") : st[o] === "recent" ? BADGE.recent : tr("en pause depuis ", "paused for ") + ago((A.repos[o] || {}).last || 0)}">${["busy", "waiting"].includes(st[o]) ? `<i class="dot st-${st[o]}"></i>` : ""}${mono(o)}<span>${esc(label(o))}</span></button>`).join("")}</div>`;
 }
 
 /* Colonne « Claude dans ce repo » : les skills, agents, règles et mémoire propres au repo, présentés comme la colonne
@@ -1113,16 +1136,16 @@ function repoColumn(n, S, agents) {
   const fams = [
     ["skill", "Skills", "skill", locs.filter(l => l.kind === "skill").map(l => ({ id: l.id, name: l.label, spec: `skill|${n}|${l.label}` }))],
     ["sub", "Agents", "sub", locs.filter(l => l.kind === "agent").map(l => ({ id: l.id, name: l.label, spec: `agent|${n}|${l.label}` }))],
-    ["rule", "Règles & mémoire", "rule", [...(locs.some(l => l.kind === "rules") ? [{ id: "rules", name: "CLAUDE.md", spec: `rules|${n}|` }] : []),
+    ["rule", FAM.rule.label, "rule", [...(locs.some(l => l.kind === "rules") ? [{ id: "rules", name: "CLAUDE.md", spec: `rules|${n}|` }] : []),
       { id: "memory", name: "Mémoire", spec: `memory|${n}|` }]],
   ];
-  let h = `<div class="rcol"><div class="claude-h">${mono(n)}<div><h2 class="ct2">Propre à ${esc(label(n))}</h2></div></div>`;
+  let h = `<div class="rcol"><div class="claude-h">${mono(n)}<div><h2 class="ct2">${tr("Propre à", "Only in")} ${esc(label(n))}</h2></div></div>`;
   for (const [key, title, icon, items] of fams) {
     if (!items.length) continue;
     const on = items.filter(x => use[x.id]), rest = items.filter(x => !use[x.id]), open = zFam[n + key];
     const chip = (x, idle) => { const u = use[x.id];
-      return `<button class="chip lchip${idle ? " idle" : ""}" data-l="${esc(x.id)}" data-locate="${esc(x.spec)}" data-tip="${esc(x.name)}|${FAM[key].one} propre à ce projet · ${u ? `${u.count} appel${u.count > 1 ? "s" : ""} · dernier il y a ${ago(u.last)}` : "pas utilisé par les conversations ouvertes"} · clic = ouvrir le fichier">${u && u.live ? `<i class="now"></i>` : ""}<span>${esc(x.name)}</span>${u ? `<em>${u.count}×</em>` : ""}</button>`; };
-    h += `<div class="fam" style="--c:var(${FAM[key].v});--ct:var(${FAM[key].v}-t)"><button class="fam-h" data-zfam="${esc(n + key)}" aria-expanded="${!!open}">${ico(icon)}<b>${title}</b><span class="lv" data-on="${on.length > 0}">${on.length} ici</span><span class="car" aria-hidden="true">${rest.length ? (open ? "−" : "+") : ""}</span></button>`
+      return `<button class="chip lchip${idle ? " idle" : ""}" data-l="${esc(x.id)}" data-locate="${esc(x.spec)}" data-tip="${esc(word(x.name))}|${FAM[key].one}${tr(" propre à ce projet", " · this project only")} · ${u ? `${tr(`${u.count} appel${u.count > 1 ? "s" : ""} · dernier `, nb(u.count, "call") + " · last ")}${back(u.last)}` : tr("pas utilisé par les conversations ouvertes", "not used by the open conversations")} · ${tr("clic = ouvrir le fichier", "click to open the file")}">${u && u.live ? `<i class="now"></i>` : ""}<span>${esc(word(x.name))}</span>${u ? `<em>${u.count}×</em>` : ""}</button>`; };
+    h += `<div class="fam" style="--c:var(${FAM[key].v});--ct:var(${FAM[key].v}-t)"><button class="fam-h" data-zfam="${esc(n + key)}" aria-expanded="${!!open}">${ico(icon)}<b>${title}</b><span class="lv" data-on="${on.length > 0}">${on.length} ${tr("ici", "here")}</span><span class="car" aria-hidden="true">${rest.length ? (open ? "−" : "+") : ""}</span></button>`
       + on.map(x => chip(x)).join("") + (open && rest.length ? `<div class="idle-list">${rest.map(x => chip(x, true)).join("")}</div>` : "") + `</div>`;
   }
   return h + `</div>`;
@@ -1274,7 +1297,7 @@ function repoWires(sr, sc) {
     const xa = (ar.right - sr.left) / sc, xb = (br.right - sr.left) / sc, lx = (vr.right - sr.left) / sc - 12 - i * 12;
     if (ar.bottom < vr.top || ar.top > vr.bottom || br.bottom < vr.top || br.top > vr.bottom) return;   // repo caché par le défilement
     const color = repoColor(x.s), r = 5, dy = y2 > y1 ? r : -r;
-    const wire = (d, at) => `<path class="track" ${at} d="${d}" style="--w:${color}"/><path class="wire on" ${at} d="${d}" stroke="${color}"><title>${esc(label(x.s))} touche ${esc(label(x.o))} en ce moment</title></path>`;
+    const wire = (d, at) => `<path class="track" ${at} d="${d}" style="--w:${color}"/><path class="wire on" ${at} d="${d}" stroke="${color}"><title>${esc(label(x.s))} ${tr("touche", "is touching")} ${esc(label(x.o))} ${tr("en ce moment", "right now")}</title></path>`;
     if (x.b.matches(".row")) {
       const xt = (br.left + br.width / 2 - sr.left) / sc + i * 10, yt = (br.top - sr.top) / sc, yg = yt - 6, at = `data-p="${esc(x.s)}" data-p2="${esc(x.o)}"`;
       paths += wire(`M${xa},${y1} H${lx - r} Q${lx},${y1} ${lx},${y1 + r} V${yg - r} Q${lx},${yg} ${lx - r},${yg} H${xt + 3} Q${xt},${yg} ${xt},${yg + 3} V${yt}`, at);
@@ -1336,12 +1359,12 @@ document.addEventListener("mousemove", e => {
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.opacity = 1; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.opacity = 0, 2200); }
 async function openPath(path) {
   const r = await fetch("/open", { method: "POST", headers: { "Content-Type": "application/json", "X-Dash": "1" }, body: JSON.stringify({ path }) }).then(r => r.json()).catch(() => ({}));
-  toast(r.demo ? "Démo : dans la vraie carte, le fichier s'ouvre" : r.ok ? "Ouvert" : "Impossible d'ouvrir ce fichier");
+  toast(r.demo ? tr("Démo : dans la vraie carte, le fichier s'ouvre", "Demo: on the real board, the file opens") : r.ok ? tr("Ouvert", "Opened") : tr("Impossible d'ouvrir ce fichier", "Can't open this file"));
 }
 async function locateAndOpen(spec) {
   const [kind, project, name] = spec.split("|");
   const r = await fetch(`/locate?kind=${kind}&project=${encodeURIComponent(project)}&name=${encodeURIComponent(name)}`).then(r => r.json()).catch(() => ({}));
-  if (r.path) openPath(r.path); else toast("Fichier introuvable sur ce Mac");
+  if (r.path) openPath(r.path); else toast(tr("Fichier introuvable sur ce Mac", "File not found on this computer"));
 }
 async function select(kind, id) {
   if (SEL && SEL.kind === kind && SEL.id === id) SEL = null;    // re-clic = refermer
@@ -1377,6 +1400,13 @@ addEventListener("keydown", e => {
   if ((e.key === "Enter" || e.key === " ") && el && el.matches(".gtag[data-locate]")) { e.preventDefault(); locateAndOpen(el.dataset.locate); }
   if ((e.key === "Enter" || e.key === " ") && el && el.matches("article[data-p]")) { e.preventDefault(); select("repo", el.dataset.p); }
 });
+$("#live span").textContent = tr("en direct", "live");
+$("#theme").title = tr("Mode clair / sombre", "Light / dark mode"); $("#theme").ariaLabel = tr("Changer de thème", "Change theme");
+$("#lang").textContent = tr("EN", "FR"); $("#lang").title = $("#lang").ariaLabel = tr("Switch to English", "Passer en français");
+$("#lang").onclick = () => {
+  try { localStorage.setItem("carte-mere-langue", tr("en", "fr")); } catch (e) {}
+  const u = new URL(location.href); u.searchParams.has("lang") ? (u.searchParams.set("lang", tr("en", "fr")), location.replace(u)) : location.reload();
+};
 $("#theme").onclick = () => {
   const dark = document.documentElement.dataset.theme === "dark";
   document.documentElement.dataset.theme = dark ? "light" : "dark";
@@ -1401,8 +1431,8 @@ async function boot() {
   let h;
   try { h = await (await fetch("/history")).json(); }
   catch (e) {
-    $("#live").classList.add("off"); $("#live span").textContent = "serveur arrêté";
-    $("#repos").innerHTML = `<p class="empty" style="padding:20px">Le serveur de la Carte mère ne répond pas. Il redémarre seul en général ; sinon, double-clique sur « Dashboard Projets » dans le dossier du tableau de bord, puis recharge la page.</p>`;
+    $("#live").classList.add("off"); $("#live span").textContent = tr("serveur arrêté", "server stopped");
+    $("#repos").innerHTML = `<p class="empty" style="padding:20px">${tr("Le serveur de la Carte mère ne répond pas. Il redémarre seul en général ; sinon, double-clique sur « Dashboard Projets » dans le dossier du tableau de bord, puis recharge la page.", "The Carte mère server isn't answering. It usually restarts on its own. If it doesn't, double-click “Dashboard Projets” in the Carte mère folder, then reload this page.")}</p>`;
     return;
   }
   PROJECTS = h.projects; EVENTS = h.events; AGENTS = h.agents || []; TITLES = h.titles || {}; OPEN = h.open ? new Set(h.open) : null;
@@ -1413,7 +1443,7 @@ async function boot() {
   // après une coupure (serveur redémarré), on recharge l'historique : sinon la page garde des données périmées
   let lost = false;
   es.onopen = async () => {
-    $("#live").classList.remove("off"); $("#live span").textContent = "en direct";
+    $("#live").classList.remove("off"); $("#live span").textContent = tr("en direct", "live");
     if (!lost) return;
     lost = false;
     try {
@@ -1424,7 +1454,7 @@ async function boot() {
       render();
     } catch (e) {}
   };
-  es.onerror = () => { lost = true; $("#live").classList.add("off"); $("#live span").textContent = "serveur arrêté"; };
+  es.onerror = () => { lost = true; $("#live").classList.add("off"); $("#live span").textContent = tr("serveur arrêté", "server stopped"); };
   es.onmessage = m => {
     const msg = JSON.parse(m.data);
     if (msg.type === "agents") { AGENTS = msg.agents; if (msg.open) OPEN = new Set(msg.open); soon(); }

@@ -2,6 +2,7 @@
 """Carte mère, mode démo en marque blanche.
 
     python3 demo.py            puis ouvrir http://localhost:8766
+    python3 demo.py en         les mêmes projets, en anglais (made-up projects in English)
 
 Des projets, des sessions et des appels d'outils inventés, qui vivent tout seuls : des agents travaillent,
 d'autres t'attendent, les fils s'allument et s'éteignent. Rien n'est lu sur le Mac (ni transcripts, ni dossiers),
@@ -15,6 +16,7 @@ Le scénario suit une boucle de LOOP secondes à partir du démarrage : relancer
 import json
 import os
 import random
+import sys
 import threading
 import time
 from urllib.parse import parse_qs, urlparse
@@ -26,6 +28,99 @@ HOME = "/Users/alex"
 BASE = HOME + "/Projets"
 T0 = time.time()
 LOOP = 120
+
+# --------------------------------------------------------------------------
+# La démo en anglais : les mêmes projets, avec chaque texte remplacé
+# --------------------------------------------------------------------------
+ENGLISH = "en" in sys.argv[1:]
+WORDS = {
+    "Appli vélo partagé": "City bike app",
+    "Refonte site musée": "Museum site redesign",
+    "Étude télétravail": "Remote work study",
+    "deck-strategie-2027": "strategy-deck-2027",
+    "newsletter-asso": "charity-newsletter",
+    "carnet-recettes": "recipe-book",
+    "01_recherche": "01_research",
+    "03_livrables": "03_deliverables",
+    "maquettes": "mockups",
+    "livrables": "deliverables",
+    "composants": "components",
+    "entretiens": "interviews",
+    "synthese": "synthesis",
+    "numeros": "issues",
+    "recettes": "recipes",
+    "projets": "projects",
+    "parcours-utilisateur": "user-journey",
+    "relecteur-accessibilite": "accessibility-reviewer",
+    "tokens-atlas": "atlas-tokens",
+    "verif-contraste": "contrast-check",
+    "grille-entretien": "interview-guide",
+    "modele-deck": "deck-template",
+    "cloture-de-session": "wrap-up-session",
+    "recherche-web": "web-research",
+    "compte-rendu": "meeting-notes",
+    "relire-un-texte": "proofread",
+    "chercheur": "researcher",
+    "relecteur": "reviewer",
+    "Parcours de location en 3 écrans": "Rental journey in 3 screens",
+    "Les trois écrans sont prêts dans 02_design. Je les envoie dans Figma ?": "The three screens are ready in 02_design. Shall I send them to Figma?",
+    "01_recherche/irritants-location.md": "01_research/rental-pain-points.md",
+    "02_design/ecran-reservation.html": "02_design/booking-screen.html",
+    "02_design/ecran-deverrouillage.html": "02_design/unlock-screen.html",
+    "02_design/ecran-accueil.html": "02_design/home-screen.html",
+    "00_sources/benchmark-applis.pdf": "00_sources/app-benchmark.pdf",
+    "00_sources/brief-client.pdf": "00_sources/client-brief.pdf",
+    "Maquette de la page Expositions": "Exhibitions page mockup",
+    "Je garde le bandeau sombre en haut de la page Expositions, ou on teste la version claire ?": "Do I keep the dark banner at the top of the Exhibitions page, or shall we try the light one?",
+    "brief/arborescence.md": "brief/sitemap.md",
+    "maquettes/expositions.html": "mockups/exhibitions.html",
+    "relire la page": "review the page",
+    "Tokens de couleur, version 2": "Colour tokens, version 2",
+    "Deux couleurs ne passent pas le contraste AA. Je propose des teintes plus foncées ?": "Two colours fail AA contrast. Shall I suggest darker shades?",
+    "tokens/couleurs.json": "tokens/colours.json",
+    "docs/couleurs.md": "docs/colours.md",
+    "contraste des boutons": "button contrast",
+    "Génère la documentation des tokens": "Generates the token docs",
+    "composants/bouton.md": "components/button.md",
+    "Lance les tests visuels": "Runs the visual tests",
+    "Synthèse des 12 entretiens": "Synthesis of the 12 interviews",
+    "La synthèse est prête : 4 thèmes et 9 citations. Je la mets en Word ou en page web ?": "The synthesis is ready: 4 themes and 9 quotes. Do you want it in Word or as a web page?",
+    "entretiens/entretien-07.md": "interviews/interview-07.md",
+    "entretiens/entretien-03.md": "interviews/interview-03.md",
+    "synthese/synthese-entretiens.md": "synthesis/interview-synthesis.md",
+    "Deck stratégie, 12 slides": "Strategy deck, 12 slides",
+    "Le deck est prêt en PowerPoint et en PDF dans exports. Tu le valides ?": "The deck is ready as PowerPoint and PDF in exports. Are you happy with it?",
+    "sources/chiffres-2026.xlsx": "sources/figures-2026.xlsx",
+    "slides/deck-strategie.pptx": "slides/strategy-deck.pptx",
+    "exports/deck-strategie.pdf": "exports/strategy-deck.pdf",
+    "relire le deck": "review the deck",
+    "charte-graphique.pdf": "brand-guidelines.pdf",
+    "sources/notes-comite.md": "sources/committee-notes.md",
+    "tendances design 2027": "design trends 2027",
+    "Chercher les écrans existants": "Look for the existing screens",
+    "numeros/decembre.md": "issues/december.md",
+    "images/marche-de-noel.jpg": "images/christmas-market.jpg",
+    "recettes/tarte-aux-pommes.md": "recipes/apple-pie.md",
+    "Prévisualise le site": "Previews the site",
+    "projets/liste.md": "projects/list.md",
+}
+
+
+def en(x):
+    """Traduit un texte, ou tous les textes d'une liste, d'un tuple ou d'un dictionnaire. Sans effet en français."""
+    if not ENGLISH:
+        return x
+    if isinstance(x, str):
+        kind, sep, name = x.partition(":")
+        if sep and kind in ("skill", "agent") and name in WORDS:      # « skill:modele-deck »
+            return kind + ":" + WORDS[name]
+        return WORDS.get(x, x)
+    if isinstance(x, dict):
+        return {en(k): en(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return type(x)(en(v) for v in x)
+    return x
+
 
 # --------------------------------------------------------------------------
 # Les projets fictifs : dossiers visibles et éléments propres (CLAUDE.md, skills et agents du repo)
@@ -46,6 +141,7 @@ PROJ = {
     "carnet-recettes": (["src", "assets", "recettes"], [("rules", "CLAUDE.md", "rules")]),
     "portfolio": (["projets", "site"], []),
 }
+PROJ = en(PROJ)
 NAMES = sorted(PROJ)
 
 SKILLS = ["brand-guidelines", "canvas-design", "doc-coauthoring", "docx", "frontend-design", "pdf", "pptx",
@@ -53,6 +149,7 @@ SKILLS = ["brand-guidelines", "canvas-design", "doc-coauthoring", "docx", "front
           "compte-rendu", "relire-un-texte"]
 MCP = ["Figma", "Google Drive", "Gmail", "Google Agenda", "Notion", "Slack", "Linear", "Canva", "Navigateur", "Chrome"]
 AGENT_TYPES = ["general-purpose", "Explore", "Plan", "chercheur", "relecteur"]
+SKILLS, AGENT_TYPES = en(SKILLS), en(AGENT_TYPES)
 
 
 def structure(name):
@@ -152,6 +249,8 @@ SUBS = [  # agents secondaires lancés par une session : (clé du parent, type, 
          acts=[("read", "02_design/ecran-accueil.html"), ("read", "00_sources/benchmark-applis.pdf")]),
 ]
 
+SESSIONS, SUBS = en(SESSIONS), en(SUBS)
+
 rng = random.Random(7)
 EVENTS = []
 LAST = {}          # dernier appel de chaque session : (ts, what)
@@ -191,6 +290,7 @@ def seed_history():
     ages = {"Appli vélo partagé": (2, 20), "Refonte site musée": (1, 22), "design-system-atlas": (3, 18),
             "Étude télétravail": (1, 16), "deck-strategie-2027": (4, 23), "newsletter-asso": (0.15, 0.5),
             "carnet-recettes": (5, 21), "portfolio": (9, 14)}
+    past_specs, ages = en(past_specs), en(ages)
     for p, specs in past_specs.items():
         lo, hi = ages[p]
         for s in range(2 if hi - lo > 2 else 1):
@@ -348,11 +448,13 @@ def main():
     try:
         srv = S.ThreadingHTTPServer(("127.0.0.1", S.PORT), DemoHandler)
     except OSError:
-        print("Le port est déjà pris : la démo tourne peut-être déjà.", flush=True)
+        print("The port is taken: the demo may already be running." if ENGLISH else
+              "Le port est déjà pris : la démo tourne peut-être déjà.", flush=True)
         return
     threading.Thread(target=ticker, daemon=True).start()
     srv.daemon_threads = True
-    print(f"Carte mère, démo : http://localhost:{S.PORT}", flush=True)
+    print(f"Carte mère, demo: http://localhost:{S.PORT}/?lang=en" if ENGLISH else
+          f"Carte mère, démo : http://localhost:{S.PORT}", flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

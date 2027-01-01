@@ -1,5 +1,7 @@
 # Carte mère : consignes pour Claude
 
+Speak the person's language: if they write in English, answer in English and point them to `README.en.md` and `INSTALL.en.md`.
+
 Ce dossier est la **Carte mère** : un tableau de bord local qui montre en direct ce que font les agents Claude Code
 dans les projets de la personne, et quels tools, skills, agents, règles et mémoire ils utilisent.
 `server.py` (Python 3.9+ standard, aucune dépendance) lit la fin des transcripts `~/.claude/projects/**/*.jsonl` et sert
@@ -12,7 +14,7 @@ Dis-le à la personne avant d'installer sur Windows ou Linux.
 
 1. **Repère le système** (Mac, Windows ou Linux) et dis-le.
 2. **Place le dossier** dans `~/Projets/carte-mere` (sous Windows : `C:\Users\<nom>\Projets\carte-mere`) s'il est
-   ailleurs, par exemple dans Téléchargements. Demande avant de déplacer. Évite un dossier synchronisé (iCloud Drive, OneDrive, Dropbox).
+   ailleurs (`~/Projects/carte-mere` si la personne range ses projets dans `Projects`), par exemple dans Téléchargements. Demande avant de déplacer. Évite un dossier synchronisé (iCloud Drive, OneDrive, Dropbox).
 3. **Trouve les dossiers de projets**, sans les parcourir en profondeur (un seul niveau). Candidats habituels :
    `~/Projets`, `~/Documents/Projets`, `~/Developer`, `~/code`, `~/source/repos` (Windows), et sur Mac les dossiers de
    `~/Library/CloudStorage/*/`. Montre ce que tu as trouvé et **demande** lesquels garder.
@@ -47,6 +49,8 @@ C'est une version d'essai : tu peux corriger `server.py` avec la personne. Piste
 Note ce que tu as corrigé à la fin de ce fichier, pour la personne qui a partagé le kit.
 
 ## Règles
+- La carte existe en français et en anglais. Tout texte ajouté dans `index.html` s'écrit `tr("en français", "in English")` ; un nom
+  venu de `server.py` se traduit dans `WORDS`. Pour regarder l'anglais : `python3 demo.py en`, puis http://localhost:8766/?lang=en.
 - N'installe rien : pas de pip, pas de npm, pas de Homebrew, pas de winget. Python 3.9+ suffit.
 - N'écris rien dans les dossiers de projets, ne les parcours pas en profondeur.
 - Ne touche à aucun réglage de sécurité (politique d'exécution, antivirus, pare-feu).
